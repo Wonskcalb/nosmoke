@@ -25,6 +25,13 @@ struct Slip: Codable, Identifiable {
     var trigger: String
 }
 
+struct CashOut: Codable, Identifiable {
+    var id = UUID()
+    var date: Date
+    var amount: Double
+    var note: String
+}
+
 struct AppState: Codable {
     var onboarded: Bool?
     var quitDate = Date()
@@ -38,6 +45,8 @@ struct AppState: Codable {
     var tablets: [Date] = []
     var cravings: [Craving] = []
     var slips: [Slip] = []
+    // Must stay optional: synthesized decoding rejects a missing key, and older state.json files have none.
+    var cashOuts: [CashOut]?
 }
 
 extension AppState {
@@ -53,9 +62,53 @@ extension AppState {
     func saved(_ now: Date) -> Double {
         Double(avoided(now)) * weeklySpend / Double(cigsPerDay * 7)
     }
+
+    var cashedOut: Double { (cashOuts ?? []).reduce(0) { $0 + $1.amount } }
+
+    // Clamped because `saved` can drop below what was already taken out (slip, edited price or quit date).
+    // Floored so the screen never offers a cent that is not there yet.
+    func piggy(_ now: Date) -> Double {
+        max(0, ((saved(now) - cashedOut) * 100 + 1e-6).rounded(.down) / 100)
+    }
+
+    func cashOutAmount(_ text: String, now: Date) -> Double? {
+        guard let value = Double(text.trimmingCharacters(in: .whitespaces).replacingOccurrences(of: ",", with: ".")) else { return nil }
+        let amount = (value * 100).rounded() / 100
+        return amount > 0 && amount <= piggy(now) ? amount : nil
+    }
 }
 
-/// Patch notices step down 21 → 14 → 7 mg, about four weeks each.
+struct JournalStats: Equatable {
+    var lastWeek: Int
+    var weekBefore: Int
+    var overcomePercent: Int?
+    var smokeFreeDays: Int
+    var cashedOut: Double
+    var perDay: [Int]
+}
+
+extension AppState {
+    // A craving counts as overcome when no cigarette followed it within the hour.
+    func journalStats(_ now: Date, calendar cal: Calendar = .current) -> JournalStats {
+        let week: TimeInterval = 7 * 86400
+        let past = cravings.filter { $0.date <= now }
+        let overcome = past.filter { c in !slips.contains { $0.date >= c.date && $0.date.timeIntervalSince(c.date) <= 3600 } }.count
+        let today = cal.startOfDay(for: now)
+        let perDay = (0..<7).reversed().map { back in
+            let day = cal.date(byAdding: .day, value: -back, to: today)!
+            return past.filter { cal.isDate($0.date, inSameDayAs: day) }.count
+        }
+        return JournalStats(
+            lastWeek: past.filter { now.timeIntervalSince($0.date) < week }.count,
+            weekBefore: past.filter { (week..<2 * week).contains(now.timeIntervalSince($0.date)) }.count,
+            overcomePercent: past.isEmpty ? nil : Int((Double(overcome) / Double(past.count) * 100).rounded()),
+            smokeFreeDays: max(0, Int(now.timeIntervalSince(lastCig) / 86400)),
+            cashedOut: cashedOut,
+            perDay: perDay
+        )
+    }
+}
+
 func defaultPlan(startingAt mg: Int) -> [PatchStep] {
     [21, 14, 7].filter { $0 <= mg }.map { PatchStep(mg: $0, days: 28) }
 }
@@ -95,6 +148,9 @@ let triggers = ["Café", "Après repas", "Stress", "Alcool", "Ennui", "Social", 
 let intensityLabels = ["Légère", "Présente", "Bien là", "Forte", "Très forte"]
 let triggerIcons = ["Café": "cup.and.saucer", "Après repas": "fork.knife", "Stress": "bolt", "Alcool": "wineglass", "Ennui": "hourglass", "Social": "person.2", "Pause": "pause.circle", "Conduite": "car"]
 let sites = ["Bras gauche", "Bras droit", "Hanche gauche", "Hanche droite", "Dos gauche", "Dos droit"]
+
+func euroAmount(_ v: Double) -> String { String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",") }
+func euros(_ v: Double) -> String { euroAmount(v) + "\u{00A0}€" }
 
 func duration(_ t: TimeInterval) -> String {
     let m = max(0, Int(t / 60)), d = m / 1440, h = m % 1440 / 60

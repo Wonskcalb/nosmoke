@@ -2,8 +2,6 @@ import SwiftUI
 
 private let nbsp = "\u{00A0}"
 
-private func euros(_ v: Double) -> String { String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",") + nbsp + "€" }
-
 private func elapsedText(_ t: TimeInterval) -> String {
     let m = max(0, Int(t / 60)), d = m / 1440, h = m % 1440 / 60, mm = m % 60
     if d > 0 { return "\(d)\(nbsp)j\(nbsp)\(h)\(nbsp)h" }
@@ -19,6 +17,8 @@ private func clock(_ d: Date) -> String {
 struct TodayView: View {
     @EnvironmentObject var store: Store
     @State private var showPatch = false
+    @State private var showCashOut = false
+    @State private var confirmUndo = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
@@ -42,6 +42,7 @@ struct TodayView: View {
         }
         .screenBackground()
         .sheet(isPresented: $showPatch) { PatchSheet() }
+        .sheet(isPresented: $showCashOut) { CashOutSheet(amount: euroAmount(store.s.piggy(.now))) }
     }
 
     private var divider: some View { Rectangle().fill(Jardin.line).frame(height: 1) }
@@ -182,16 +183,35 @@ struct TodayView: View {
     }
 
     private func piggyRow(_ now: Date) -> some View {
-        let saved = store.s.saved(now)
+        let piggy = store.s.piggy(now)
         return quiet(PiggyView()) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Objectif\(nbsp): un resto").font(Jardin.sans(14.5)).foregroundStyle(Jardin.ink)
+                Text("Dans la tirelire\(nbsp): \(euros(piggy))").font(Jardin.sans(14.5)).foregroundStyle(Jardin.ink)
                 Capsule().fill(Jardin.line).frame(height: 4).padding(.top, 8)
                     .overlay(alignment: .leading) {
-                        GeometryReader { g in Capsule().fill(Jardin.terra).frame(width: max(5, g.size.width * min(saved / 40, 1))) }
+                        GeometryReader { g in Capsule().fill(Jardin.terra).frame(width: max(5, g.size.width * min(piggy / 40, 1))) }
                             .padding(.top, 8)
                     }
-                Text("\(euros(saved)) / 40\(nbsp)€").font(Jardin.sans(13)).foregroundStyle(Jardin.muted).padding(.top, 6)
+                Text("Objectif\(nbsp): un resto à 40\(nbsp)€").font(Jardin.sans(13)).foregroundStyle(Jardin.muted).padding(.top, 6)
+                Text("Depuis le début\(nbsp): \(euros(store.s.saved(now)))").font(Jardin.sans(13)).foregroundStyle(Jardin.muted).padding(.top, 2)
+                if piggy > 0 {
+                    Button { showCashOut = true } label: {
+                        Text("Sortir de l'argent").font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra).underline()
+                            .padding(.vertical, 8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                }
+                if let last = store.s.cashOuts?.last {
+                    Button { confirmUndo = true } label: {
+                        Text("Annuler le dernier retrait").font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
+                            .padding(.vertical, 8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .confirmationDialog("Annuler le retrait de \(euros(last.amount))\u{202F}?", isPresented: $confirmUndo, titleVisibility: .visible) {
+                        Button("Annuler le retrait", role: .destructive) { store.s.cashOuts?.removeAll { $0.id == last.id } }
+                        Button("Le garder", role: .cancel) {}
+                    }
+                }
             }
         }
     }
@@ -233,5 +253,46 @@ struct PatchSheet: View {
             let scheduled = Calendar.current.date(bySettingHour: store.s.patchHour, minute: store.s.patchMinute, second: 0, of: .now) ?? .now
             date = min(scheduled, .now)
         }
+    }
+}
+
+struct CashOutSheet: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State var amount: String
+    @State private var note = ""
+
+    var body: some View {
+        let valid = store.s.cashOutAmount(amount, now: .now)
+        NavigationStack {
+            Form {
+                Section {
+                    LabeledContent("Montant") {
+                        HStack(spacing: 4) {
+                            TextField("0,00", text: $amount).keyboardType(.decimalPad).multilineTextAlignment(.trailing)
+                            Text("€")
+                        }
+                    }
+                    TextField("Pour quoi\u{202F}? (facultatif)", text: $note)
+                } footer: {
+                    Text("Dans la tirelire\(nbsp): \(euros(store.s.piggy(.now)))")
+                }
+            }
+            .themedForm()
+            .navigationTitle("Sortir de l'argent")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Sortir") {
+                        guard let valid else { return }
+                        store.s.cashOuts = (store.s.cashOuts ?? []) + [CashOut(date: .now, amount: valid, note: note.trimmingCharacters(in: .whitespacesAndNewlines))]
+                        dismiss()
+                    }
+                    .disabled(valid == nil)
+                }
+            }
+        }
+        .presentationDetents([.medium])
     }
 }
