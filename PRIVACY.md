@@ -4,7 +4,7 @@
 
 NoSmoke ne collecte aucune donnée. L'app n'a ni compte, ni serveur, ni code réseau, ni outil d'analyse, ni publicité.
 
-**Ce que l'app enregistre.** Ce que tu saisis : date de la dernière cigarette, plan de patchs, patchs posés, comprimés, envies, cigarettes reprises et montant que tu dépensais. Ces informations concernent ta santé. Elles restent sur ton iPhone, dans l'espace privé de l'app, partagé uniquement avec ses widgets.
+**Ce que l'app enregistre.** Ce que tu saisis : date de la dernière cigarette, plan de patchs, patchs posés, comprimés, envies, cigarettes reprises, montant que tu dépensais, retraits de la tirelire et leur motif. Ces informations concernent ta santé. Elles restent sur ton iPhone, dans l'espace privé de l'app, partagé uniquement avec ses widgets.
 
 **Sauvegardes.** Si la sauvegarde iCloud ou locale de ton iPhone est activée, ces données en font partie. Elle est gérée par Apple, selon ses propres règles ; le développeur n'y a pas accès.
 
@@ -24,7 +24,7 @@ NoSmoke ne collecte aucune donnée. L'app n'a ni compte, ni serveur, ni code ré
 
 NoSmoke collects no data. There is no account, no server, no networking code, no analytics and no advertising.
 
-**What the app stores.** What you type in: quit date, patch plan, patches applied, lozenges, cravings, slips and what you used to spend. This is health information. It stays on your iPhone, in the app's private storage, shared only with its widgets.
+**What the app stores.** What you type in: quit date, patch plan, patches applied, lozenges, cravings, slips, what you used to spend, and piggy bank cash outs with their notes. This is health information. It stays on your iPhone, in the app's private storage, shared only with its widgets.
 
 **Backups.** If iCloud or local backup is enabled on your iPhone, this data is included. Apple handles it under its own terms; the developer has no access.
 
