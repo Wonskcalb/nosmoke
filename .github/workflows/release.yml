@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check the tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tag is on main
+        run: |
+          git fetch origin main
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+          echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error::tag must look like v1.2.3, got $GITHUB_REF_NAME"; exit 1; }
+      # App Store Connect refuses a build number it has already seen: fail before the long archive.
+      - name: Build number was bumped
+        run: |
+          build() { sed -n 's/^ *CURRENT_PROJECT_VERSION: *"\{0,1\}\([0-9][0-9]*\)"\{0,1\}.*/\1/p' | head -1; }
+          current=$(build < project.yml)
+          previous_tag=$(git tag --list 'v*.*.*' --sort=-v:refname | grep -vx "$GITHUB_REF_NAME" | head -1)
+          [ -n "$previous_tag" ] || exit 0
+          previous=$(git show "$previous_tag:project.yml" | build)
+          [ "$current" -gt "${previous:-0}" ] \
+            || { echo "::error::bump CURRENT_PROJECT_VERSION in project.yml (still $current, as in $previous_tag)"; exit 1; }
+
+  upload:
+    name: TestFlight
+    needs: check
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            eval "value=\$$name"
+            [ -n "$value" ] || { echo "::error::missing repository secret $name (see README, Releasing)"; exit 1; }
+          done
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "${xcode:-/Applications/Xcode.app}/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate the project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+
+      - name: Archive and upload
+        run: MARKETING_VERSION="${GITHUB_REF_NAME#v}" sh scripts/release.sh upload
+
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Releases are built and uploaded to TestFlight by GitHub Actions on a version tag.
+- The widget now carries the same version and build number as the app.
+
 ## 1.0 — 2026-11-23
 
 First TestFlight build.
