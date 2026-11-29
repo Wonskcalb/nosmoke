@@ -1,13 +1,15 @@
-name: CI
+name: CI/CD
 
 on:
   push:
     branches: [main]
   pull_request:
+  release:
+    types: [published]
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   tests:
@@ -32,3 +34,56 @@ jobs:
           xcodebuild test -project NoSmoke.xcodeproj -scheme NoSmoke \
             -destination "id=$simulator" -derivedDataPath build \
             DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=-
+
+  upload:
+    name: TestFlight
+    needs: tests
+    if: github.event_name == 'release'
+    runs-on: xcode-27
+    timeout-minutes: 60
+    env:
+      DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Release tag is vX.Y.Z, on main
+        run: |
+          echo "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "::error::tag must look like v1.2.3, got $GITHUB_REF_NAME"; exit 1; }
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main"; exit 1; }
+
+      - name: App Store Connect API key
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for name in DEVELOPMENT_TEAM ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+            eval "value=\$$name"
+            [ -n "$value" ] || { echo "::error::missing repository secret for $name (see README, Releasing)"; exit 1; }
+          done
+          key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
+          printf '%s' "$ASC_KEY_P8" > "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "${xcode:-/Applications/Xcode.app}/Contents/Developer"
+          xcodebuild -version
+
+      - name: Generate the project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+
+      - name: Archive and upload
+        # The commit count only grows on main, and App Store Connect refuses a build number twice.
+        run: MARKETING_VERSION="${GITHUB_REF_NAME#v}" BUILD_NUMBER=$(git rev-list --count HEAD) sh scripts/release.sh upload
+
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
