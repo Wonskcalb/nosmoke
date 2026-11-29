@@ -27,7 +27,7 @@ JOURNAL
 Note une envie en deux gestes : sa force et ce qui l'a déclenchée. Au fil des jours, tu vois quand elles reviennent. Une cigarette reprise se note simplement, sans jugement.
 
 PLAN
-Les paliers 21, 14 puis 7 mg, entièrement modifiables, avec un rappel chaque matin et à chaque nouveau palier.
+Tu reportes les paliers décidés avec ton médecin ou ton pharmacien, avec un rappel chaque matin et à chaque nouveau palier.
 
 WIDGETS
 Sur l'écran d'accueil et l'écran verrouillé.
@@ -59,4 +59,4 @@ Answer the tobacco question truthfully: the app refers to tobacco and nicotine t
 ## Review notes
 No account or sign-in: complete the five onboarding screens (the defaults work) to reach the app.
 All data stays on the device; the app has no networking code. Notifications are local reminders for the daily patch.
-NoSmoke is a tracking tool for people using over-the-counter nicotine replacement. It does not diagnose, prescribe or measure anything. Sources for health information are linked at the bottom of the "Plan" tab.
+NoSmoke is a tracking tool for people using over-the-counter nicotine replacement. It does not diagnose, prescribe or measure anything: onboarding states that patch doses and durations are decided with a doctor or pharmacist, and the prefilled values are an editable example. Sources for health information are linked at the bottom of the "Plan" tab.

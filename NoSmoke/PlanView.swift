@@ -77,7 +77,7 @@ struct SettingsView: View {
                 }
                 .padding(.top, 20)
 
-                Text("À ajuster avec ta notice et ton médecin.")
+                Text("Les paliers se décident avec ton médecin ou ton pharmacien.")
                     .font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 12)
