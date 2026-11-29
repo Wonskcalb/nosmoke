@@ -59,7 +59,7 @@ xcodegen generate
 open NoSmoke.xcodeproj
 ```
 
-Set your own signing team (`DEVELOPMENT_TEAM` in `project.yml`) and, if you are not me, your own bundle ID and App Group: the app and the widget must share the group, or the widget stays empty. Then run the `NoSmoke` scheme on a device or simulator.
+Set your own signing team (copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig`, which is git-ignored) and, if you are not me, your own bundle ID and App Group: the app and the widget must share the group, or the widget stays empty. Then run the `NoSmoke` scheme on a device or simulator.
 
 ## Releasing
 
@@ -70,7 +70,7 @@ Every push to `main` and every pull request runs the tests. Pushing a version ta
 git tag v1.0.1 && git push origin v1.0.1
 ```
 
-The tag gives the version; the build number is `CURRENT_PROJECT_VERSION`. One-time setup, in the repository's Actions secrets: `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the contents of the `AuthKey_….p8`), from an App Store Connect API key with the **Admin** role, which cloud-managed signing needs.
+The tag gives the version; the build number is `CURRENT_PROJECT_VERSION`. One-time setup, in the repository's Actions secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the contents of the `AuthKey_….p8`), from an App Store Connect API key with the **Admin** role, which cloud-managed signing needs.
 
 `sh scripts/release.sh export` is the local dry run: same archive and signing, nothing sent.
 
@@ -83,6 +83,7 @@ Shared/           Model, persistence, the "Jardin" theme, and the characters
 Shared/Characters Super Patch, Micro, the craving clouds, the garden — all drawn in SwiftUI
 NoSmokeTests/     Unit tests for the taper logic
 design/           HTML mockups and icon studies the UI was built from
+Config/           Shared build settings; Local.xcconfig (git-ignored) holds your team id
 project.yml       XcodeGen spec, the source of truth for the Xcode project
 ```
 

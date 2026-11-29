@@ -17,7 +17,7 @@ fi
 # shellcheck disable=SC2086
 xcodebuild archive -project NoSmoke.xcodeproj -scheme NoSmoke -configuration Release \
     -destination generic/platform=iOS -archivePath "$out/NoSmoke.xcarchive" -derivedDataPath "$out/derived" \
-    $auth ${MARKETING_VERSION:+MARKETING_VERSION=$MARKETING_VERSION}
+    $auth ${DEVELOPMENT_TEAM:+DEVELOPMENT_TEAM=$DEVELOPMENT_TEAM} ${MARKETING_VERSION:+MARKETING_VERSION=$MARKETING_VERSION}
 
 cat > "$out/ExportOptions.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -26,7 +26,6 @@ cat > "$out/ExportOptions.plist" <<PLIST
 <dict>
     <key>method</key><string>app-store-connect</string>
     <key>destination</key><string>$mode</string>
-    <key>teamID</key><string>HH4W7S832V</string>
     <key>signingStyle</key><string>automatic</string>
     <key>manageAppVersionAndBuildNumber</key><false/>
     <key>uploadSymbols</key><true/>

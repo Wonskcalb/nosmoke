@@ -40,6 +40,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 60
     env:
+      DEVELOPMENT_TEAM: ${{ secrets.APPLE_TEAM_ID }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
     steps:
@@ -49,9 +50,9 @@ jobs:
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
+          for name in DEVELOPMENT_TEAM ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8; do
             eval "value=\$$name"
-            [ -n "$value" ] || { echo "::error::missing repository secret $name (see README, Releasing)"; exit 1; }
+            [ -n "$value" ] || { echo "::error::missing repository secret for $name (see README, Releasing)"; exit 1; }
           done
           key="$RUNNER_TEMP/AuthKey_$ASC_KEY_ID.p8"
           printf '%s' "$ASC_KEY_P8" > "$key"
