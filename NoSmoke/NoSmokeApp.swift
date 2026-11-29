@@ -48,7 +48,7 @@ struct ContentView: View {
     private var tabs: some View {
         TabView(selection: $store.tab) {
             TodayView().tabItem { Label("Aujourd'hui", systemImage: "sun.max") }.tag(0)
-            SOSView().tabItem { Label("Respirer", systemImage: "wind") }.tag(1)
+            EnviesView().tabItem { Label("Envies", systemImage: "wind") }.tag(1)
             JournalView().tabItem { Label("Journal", systemImage: "book") }.tag(2)
             SettingsView().tabItem { Label("Plan", systemImage: "point.topleft.down.to.point.bottomright.curvepath") }.tag(3)
         }
