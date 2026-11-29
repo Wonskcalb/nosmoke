@@ -78,6 +78,37 @@ extension AppState {
     }
 }
 
+struct JournalStats: Equatable {
+    var lastWeek: Int
+    var weekBefore: Int
+    var overcomePercent: Int?
+    var smokeFreeDays: Int
+    var cashedOut: Double
+    var perDay: [Int]
+}
+
+extension AppState {
+    // A craving counts as overcome when no cigarette followed it within the hour.
+    func journalStats(_ now: Date, calendar cal: Calendar = .current) -> JournalStats {
+        let week: TimeInterval = 7 * 86400
+        let past = cravings.filter { $0.date <= now }
+        let overcome = past.filter { c in !slips.contains { $0.date >= c.date && $0.date.timeIntervalSince(c.date) <= 3600 } }.count
+        let today = cal.startOfDay(for: now)
+        let perDay = (0..<7).reversed().map { back in
+            let day = cal.date(byAdding: .day, value: -back, to: today)!
+            return past.filter { cal.isDate($0.date, inSameDayAs: day) }.count
+        }
+        return JournalStats(
+            lastWeek: past.filter { now.timeIntervalSince($0.date) < week }.count,
+            weekBefore: past.filter { (week..<2 * week).contains(now.timeIntervalSince($0.date)) }.count,
+            overcomePercent: past.isEmpty ? nil : Int((Double(overcome) / Double(past.count) * 100).rounded()),
+            smokeFreeDays: max(0, Int(now.timeIntervalSince(lastCig) / 86400)),
+            cashedOut: cashedOut,
+            perDay: perDay
+        )
+    }
+}
+
 func defaultPlan(startingAt mg: Int) -> [PatchStep] {
     [21, 14, 7].filter { $0 <= mg }.map { PatchStep(mg: $0, days: 28) }
 }

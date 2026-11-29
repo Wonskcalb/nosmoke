@@ -4,8 +4,7 @@ import Combine
 struct EnviesView: View {
     @EnvironmentObject var store: Store
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var intensity = 1
-    @State private var trigger = ""
+    @State private var noting = false
     @State private var confirmation = ""
     @State private var running = false
     @State private var finished = false
@@ -17,8 +16,8 @@ struct EnviesView: View {
 
     private let tick = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
     private let ideas: [(String, String)] = [
-        ("drop", "Un verre d'eau"), ("figure.walk", "Marcher un peu"),
-        ("mouth", "Se brosser les dents"), ("hand.raised", "Occuper ses mains"),
+        ("drop", "Un verre d'eau"), ("figure.walk", "Marcher"),
+        ("mouth", "Les dents"), ("hand.raised", "Les mains"),
     ]
 
     private var recent: Craving? {
@@ -56,16 +55,38 @@ struct EnviesView: View {
         return "Tes envies arrivent surtout \(Self.phrases[t] ?? "autour de « \(t) »")."
     }
 
-    private var divider: some View { Rectangle().fill(Jardin.line).frame(height: 1).padding(.vertical, 24) }
-
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Envies").font(Jardin.serif(34)).padding(.top, 6)
-                note
-                divider
-                breathing
-                divider
+                noteRow.padding(.top, 14)
+                if !confirmation.isEmpty {
+                    Text(confirmation).font(Jardin.sans(14)).foregroundStyle(Jardin.muted).padding(.top, 8)
+                }
+                Text(subtitle).font(Jardin.sans(15)).foregroundStyle(Jardin.muted).lineSpacing(3).padding(.top, 18)
+                breath.frame(maxWidth: .infinity).padding(.top, 14)
+                Text(String(format: "%02d:%02d", left / 60, left % 60))
+                    .font(Jardin.serif(44)).monospacedDigit()
+                    .frame(maxWidth: .infinity).padding(.top, 8)
+                Text(phase).font(Jardin.sans(14)).foregroundStyle(Jardin.muted)
+                    .frame(maxWidth: .infinity).padding(.top, 4)
+                Button(running ? "J'ai fini" : "Lancer 10 minutes") { running ? stop() : start() }
+                    .buttonStyle(PrimaryButtonStyle())
+                    .frame(maxWidth: .infinity).padding(.top, 14)
+                HStack(alignment: .top, spacing: 0) {
+                    ForEach(ideas, id: \.0) { idea in
+                        VStack(spacing: 6) {
+                            Image(systemName: idea.0).font(.system(size: 18)).frame(height: 22)
+                            Text(idea.1).font(Jardin.sans(12)).foregroundStyle(Jardin.muted)
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .padding(.top, 22)
+                Button("Prendre un comprimé") { store.s.tablets.append(.now); store.tab = 0 }
+                    .font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra)
+                    .frame(maxWidth: .infinity).padding(.top, 14)
+                Rectangle().fill(Jardin.line).frame(height: 1).padding(.vertical, 24)
                 Text("Ce que tu apprends").font(Jardin.serif(20)).foregroundStyle(Jardin.ink)
                 HourChart(counts: hourCounts).padding(.top, 14)
                 Text(insight).font(Jardin.sans(15)).foregroundStyle(store.s.cravings.count < 2 ? Jardin.muted : Jardin.ink).padding(.top, 10)
@@ -74,6 +95,14 @@ struct EnviesView: View {
         }
         .screenBackground()
         .sensoryFeedback(.success, trigger: store.s.cravings.count + store.s.slips.count)
+        .sheet(isPresented: $noting) {
+            CravingSheet { intensity in
+                if !running { level = intensity - 1 }
+                confirmation = "Envie notée. Elle va passer."
+            } slipped: {
+                confirmation = "C'est noté. On repart, le compteur continue avec toi."
+            }
+        }
         .onAppear { level = recent.map { min(max($0.intensity - 1, 0), 4) } ?? 3 }
         .onReceive(tick) { _ in
             guard running else { return }
@@ -88,90 +117,19 @@ struct EnviesView: View {
         }
     }
 
-    @ViewBuilder private var note: some View {
-        Text("Une envie, là\u{202F}?").font(Jardin.serif(26)).foregroundStyle(Jardin.ink).padding(.top, 22)
-        clouds
-        Text("Ce qui l'a amenée").font(Jardin.sans(13, weight: .semibold)).foregroundStyle(Jardin.muted).padding(.top, 26)
-        FlowLayout(spacing: 8) {
-            ForEach(triggers, id: \.self) { t in
-                ChoiceChip(title: t, icon: triggerIcons[t], selected: trigger == t) { trigger = trigger == t ? "" : t }
+    private var noteRow: some View {
+        Button { noting = true } label: {
+            HStack(spacing: 12) {
+                CravingCloud(level: 1).frame(width: 34)
+                Text("Une envie, là\u{202F}?").font(Jardin.serif(19)).foregroundStyle(Jardin.ink)
+                Spacer()
+                Text("Noter").font(Jardin.sans(15, weight: .semibold)).foregroundStyle(Jardin.terra)
             }
+            .padding(.horizontal, 16).padding(.vertical, 12)
+            .background(Jardin.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jardin.line))
         }
-        .padding(.top, 12)
-
-        Button("Noter l'envie") {
-            store.s.cravings.append(Craving(date: .now, intensity: intensity + 1, trigger: trigger))
-            if !running { level = intensity }
-            confirm("Envie notée. Elle va passer.")
-        }
-        .buttonStyle(PrimaryButtonStyle()).frame(maxWidth: .infinity).padding(.top, 24)
-
-        Button {
-            store.s.slips.append(Slip(date: .now, trigger: trigger))
-            confirm("C'est noté. On repart, le compteur continue avec toi.")
-        } label: {
-            Text("J'ai fumé une cigarette").font(Jardin.sans(15, weight: .medium)).foregroundStyle(Jardin.muted)
-                .underline(true, color: Jardin.muted)
-        }
-        .buttonStyle(.plain).frame(maxWidth: .infinity).padding(.top, 18)
-
-        if !confirmation.isEmpty {
-            Text(confirmation).font(Jardin.sans(14)).foregroundStyle(Jardin.ink)
-                .padding(.horizontal, 14).padding(.vertical, 12)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Jardin.paper, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(Jardin.line))
-                .padding(.top, 10)
-        }
-    }
-
-    @ViewBuilder private var breathing: some View {
-        Text("Respirer").font(Jardin.serif(26)).foregroundStyle(Jardin.ink)
-        Text(subtitle).font(Jardin.sans(15)).foregroundStyle(Jardin.muted).lineSpacing(3).padding(.top, 8)
-        breath.frame(maxWidth: .infinity).padding(.top, 20)
-        Text(String(format: "%02d:%02d", left / 60, left % 60))
-            .font(Jardin.serif(56)).monospacedDigit()
-            .frame(maxWidth: .infinity).padding(.top, 14)
-        Text(phase).font(Jardin.sans(14)).foregroundStyle(Jardin.muted)
-            .frame(maxWidth: .infinity).padding(.top, 8)
-        Button(running ? "J'ai fini" : "Lancer 10 minutes") { running ? stop() : start() }
-            .buttonStyle(PrimaryButtonStyle())
-            .frame(maxWidth: .infinity).padding(.top, 18)
-        Text("En attendant, une idée").font(Jardin.sans(13, weight: .semibold)).foregroundStyle(Jardin.muted).padding(.top, 24)
-        VStack(spacing: 0) {
-            ForEach(Array(ideas.enumerated()), id: \.offset) { i, idea in
-                HStack(spacing: 14) {
-                    Image(systemName: idea.0).font(.system(size: 18)).frame(width: 22).foregroundStyle(Jardin.ink)
-                    Text(idea.1).font(Jardin.sans(15)).foregroundStyle(Jardin.ink)
-                    Spacer()
-                }
-                .padding(.vertical, 11)
-                .overlay(alignment: .top) { if i > 0 { Rectangle().fill(Jardin.line).frame(height: 1) } }
-            }
-        }
-        .padding(.top, 6)
-        Button("Prendre un comprimé") { store.s.tablets.append(.now); store.tab = 0 }
-            .font(Jardin.sans(15, weight: .medium)).foregroundStyle(Jardin.terra)
-            .padding(.top, 18)
-    }
-
-    private var clouds: some View {
-        HStack(alignment: .top, spacing: 0) {
-            ForEach(0..<5, id: \.self) { i in
-                let w = CGFloat(44 + 8 * i)
-                VStack(spacing: 0) {
-                    CravingCloud(level: i)
-                        .frame(width: w)
-                        .simultaneousGesture(TapGesture().onEnded { intensity = i })
-                        .frame(height: 64, alignment: .bottom)
-                    Text(intensity == i ? intensityLabels[i] : "")
-                        .font(Jardin.sans(13, weight: .semibold)).foregroundStyle(Jardin.terra)
-                        .fixedSize().frame(width: w, height: 20).padding(.top, 16)
-                }
-                if i < 4 { Spacer(minLength: 0) }
-            }
-        }
-        .padding(.top, 20)
+        .buttonStyle(.plain)
     }
 
     private var breath: some View {
@@ -181,30 +139,24 @@ struct EnviesView: View {
             let guide = running && !reduceMotion ? 0.8 + 0.2 * w : 0.86
             let cloud = running && !reduceMotion ? 0.9 + 0.22 * w : 1.0
             ZStack {
-                Circle().stroke(Jardin.line, lineWidth: 1.5).frame(width: 240, height: 240)
-                Circle().stroke(Jardin.terra, lineWidth: 2).frame(width: 236, height: 236).scaleEffect(guide)
+                Circle().stroke(Jardin.line, lineWidth: 1.5).frame(width: 200, height: 200)
+                Circle().stroke(Jardin.terra, lineWidth: 2).frame(width: 196, height: 196).scaleEffect(guide)
                 CravingCloud(level: level)
-                    .frame(width: 132)
+                    .frame(width: 110)
                     .scaleEffect(cloud)
                     .scaleEffect(finished ? shrink * 0.6 : shrink)
-                    .offset(y: finished ? -150 : 0)
+                    .offset(y: finished ? -125 : 0)
                     .opacity(finished ? 0 : 1)
                     .animation(reduceMotion ? .easeIn(duration: 1.4) : .timingCurve(0.5, 0, 0.75, 0, duration: 1.4), value: finished)
-                Text("+1 envie traversée").font(Jardin.serif(22, weight: .regular)).foregroundStyle(Jardin.terra)
+                Text("+1 envie traversée").font(Jardin.serif(20, weight: .regular)).foregroundStyle(Jardin.terra)
                     .opacity(finished ? 1 : 0)
                     .animation(.easeOut(duration: 0.6).delay(0.8), value: finished)
             }
-            .frame(width: 244, height: 244)
+            .frame(width: 204, height: 204)
         }
     }
 
     private func ease(_ x: Double) -> Double { x * x * (3 - 2 * x) }
-
-    private func confirm(_ text: String) {
-        confirmation = text
-        intensity = 1
-        trigger = ""
-    }
 
     private func start() {
         left = 600; shrink = 1; finished = false
@@ -215,6 +167,63 @@ struct EnviesView: View {
     private func stop() {
         running = false; level = 0; finished = true
         phase = "Bien joué · elle est passée"
+    }
+}
+
+private struct CravingSheet: View {
+    @EnvironmentObject var store: Store
+    @Environment(\.dismiss) private var dismiss
+    @State private var intensity = 1
+    @State private var trigger = ""
+    let noted: (Int) -> Void
+    let slipped: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Une envie, là\u{202F}?").font(Jardin.serif(26)).foregroundStyle(Jardin.ink)
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(0..<5, id: \.self) { i in
+                    let w = CGFloat(44 + 8 * i)
+                    VStack(spacing: 0) {
+                        CravingCloud(level: i)
+                            .frame(width: w)
+                            .simultaneousGesture(TapGesture().onEnded { intensity = i })
+                            .frame(height: 64, alignment: .bottom)
+                        Text(intensity == i ? intensityLabels[i] : "")
+                            .font(Jardin.sans(13, weight: .semibold)).foregroundStyle(Jardin.terra)
+                            .fixedSize().frame(width: w, height: 20).padding(.top, 12)
+                    }
+                    if i < 4 { Spacer(minLength: 0) }
+                }
+            }
+            .padding(.top, 18)
+            Text("Ce qui l'a amenée").font(Jardin.sans(13, weight: .semibold)).foregroundStyle(Jardin.muted).padding(.top, 18)
+            FlowLayout(spacing: 8) {
+                ForEach(triggers, id: \.self) { t in
+                    ChoiceChip(title: t, icon: triggerIcons[t], selected: trigger == t) { trigger = trigger == t ? "" : t }
+                }
+            }
+            .padding(.top, 10)
+            Button("Noter l'envie") {
+                store.s.cravings.append(Craving(date: .now, intensity: intensity + 1, trigger: trigger))
+                noted(intensity + 1)
+                dismiss()
+            }
+            .buttonStyle(PrimaryButtonStyle()).frame(maxWidth: .infinity).padding(.top, 22)
+            Button {
+                store.s.slips.append(Slip(date: .now, trigger: trigger))
+                slipped()
+                dismiss()
+            } label: {
+                Text("J'ai fumé une cigarette").font(Jardin.sans(15, weight: .medium)).foregroundStyle(Jardin.muted)
+                    .underline(true, color: Jardin.muted)
+            }
+            .buttonStyle(.plain).frame(maxWidth: .infinity).padding(.top, 16)
+        }
+        .padding(24)
+        .screenBackground()
+        .presentationDetents([.height(500), .large])
+        .presentationDragIndicator(.visible)
     }
 }
 
