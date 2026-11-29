@@ -18,6 +18,7 @@ struct TodayView: View {
     @EnvironmentObject var store: Store
     @State private var showPatch = false
     @State private var showCashOut = false
+    @State private var confirmUndo = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
@@ -199,6 +200,17 @@ struct TodayView: View {
                             .padding(.vertical, 8).contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
+                }
+                if let last = store.s.cashOuts?.last {
+                    Button { confirmUndo = true } label: {
+                        Text("Annuler le dernier retrait").font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
+                            .padding(.vertical, 8).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .confirmationDialog("Annuler le retrait de \(euros(last.amount))\u{202F}?", isPresented: $confirmUndo, titleVisibility: .visible) {
+                        Button("Annuler le retrait", role: .destructive) { store.s.cashOuts?.removeAll { $0.id == last.id } }
+                        Button("Le garder", role: .cancel) {}
+                    }
                 }
             }
         }
