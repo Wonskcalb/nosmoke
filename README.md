@@ -14,13 +14,15 @@ Track the patch, pace the lozenges, ride out the cravings. No account, no server
 
 <table>
 <tr>
-<td width="25%"><img alt="Today: day counter, the patch character and today's lozenges" src="docs/today.png"></td>
-<td width="25%"><img alt="Breathe: a ten-minute guided breathing timer" src="docs/breathe.png"></td>
-<td width="25%"><img alt="Journal: log a craving by intensity and trigger" src="docs/journal.png"></td>
-<td width="25%"><img alt="Plan: patch tapering steps, 21 then 14 then 7 mg" src="docs/plan.png"></td>
+<td width="20%"><img alt="Today: day counter, the patch character and today's lozenges" src="docs/today.png"></td>
+<td width="20%"><img alt="Today, further down: the piggy bank, what is left in it and the total since the start" src="docs/piggy.png"></td>
+<td width="20%"><img alt="Breathe: a ten-minute guided breathing timer" src="docs/breathe.png"></td>
+<td width="20%"><img alt="Journal: log a craving by intensity and trigger" src="docs/journal.png"></td>
+<td width="20%"><img alt="Plan: patch tapering steps, 21 then 14 then 7 mg" src="docs/plan.png"></td>
 </tr>
 <tr>
 <td align="center"><sub><strong>Today</strong></sub></td>
+<td align="center"><sub><strong>Piggy bank</strong></sub></td>
 <td align="center"><sub><strong>Breathe</strong></sub></td>
 <td align="center"><sub><strong>Journal</strong></sub></td>
 <td align="center"><sub><strong>Plan</strong></sub></td>
@@ -43,7 +45,7 @@ The app is in French. The code and docs are in English.
 - **Journal.** Log a craving in two taps: how strong (five clouds, from wisp to thunderstorm) and what set it off. After a few days, it shows when your cravings cluster and what triggers them most. A slip is logged as a fact, not a failure: the counter restarts and that's it.
 - **Plan.** The usual 21 → 14 → 7 mg taper, four weeks each, fully editable. A reminder at patch time every morning, and another when a new step starts.
 - **Widgets.** Home Screen (small, medium) and Lock Screen (circular, rectangular): day count, patch status, lozenges left.
-- **Something growing.** A plant in a pot grows with the days, a piggy bank fills with the money kept, the lungs recover milestone by milestone.
+- **Something growing.** A plant in a pot grows with the days, a piggy bank fills with the money kept (take some out when you treat yourself, the total since the start stays), the lungs recover milestone by milestone.
 
 ## Privacy
 
