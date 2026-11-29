@@ -63,14 +63,15 @@ Set your own signing team (copy `Config/Local.xcconfig.example` to `Config/Local
 
 ## Releasing
 
-Every push to `main` and every pull request runs the tests. Pushing a version tag on `main` builds the app and uploads it to TestFlight:
+Every pull request and every push to `main` runs the tests. Publishing a GitHub release with a `vX.Y.Z` tag on `main` runs them again, then builds the app and uploads it to TestFlight:
 
 ```bash
-# bump CURRENT_PROJECT_VERSION in project.yml first: App Store Connect refuses a build number twice
-git tag v1.0.1 && git push origin v1.0.1
+gh release create v1.0.1 --generate-notes
 ```
 
-The tag gives the version; the build number is `CURRENT_PROJECT_VERSION`. One-time setup, in the repository's Actions secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the contents of the `AuthKey_….p8`), from an App Store Connect API key with the **Admin** role, which cloud-managed signing needs.
+There is nothing to bump: the tag gives the version, and the build number is the number of commits up to it.
+
+One-time setup, in the repository's Actions secrets: `APPLE_TEAM_ID`, `ASC_KEY_ID`, `ASC_ISSUER_ID` and `ASC_KEY_P8` (the contents of the `AuthKey_….p8`), from an App Store Connect API key with the **Admin** role, which cloud-managed signing needs.
 
 `sh scripts/release.sh export` is the local dry run: same archive and signing, nothing sent.
 
