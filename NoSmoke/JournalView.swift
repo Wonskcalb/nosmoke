@@ -6,11 +6,12 @@ struct JournalView: View {
     @State private var trigger = ""
     @State private var confirmation = ""
 
-    private struct Row: Identifiable { let id = UUID(); let date: Date; let slip: Bool; let label: String }
+    private struct Row: Identifiable { let id = UUID(); let date: Date; let muted: Bool; let label: String }
 
     private var rows: [Row] {
-        (store.s.cravings.map { Row(date: $0.date, slip: false, label: intensityLabels[$0.intensity - 1] + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
-         + store.s.slips.map { Row(date: $0.date, slip: true, label: "Cigarette fumée" + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) })
+        (store.s.cravings.map { Row(date: $0.date, muted: false, label: intensityLabels[$0.intensity - 1] + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
+         + store.s.slips.map { Row(date: $0.date, muted: true, label: "Cigarette fumée" + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
+         + (store.s.cashOuts ?? []).map { Row(date: $0.date, muted: false, label: "\(euros($0.amount)) sortis de la tirelire" + ($0.note.isEmpty ? "" : " · \($0.note)")) })
             .sorted { $0.date > $1.date }
     }
 
@@ -88,7 +89,7 @@ struct JournalView: View {
                 }
                 ForEach(rows.prefix(30)) { r in
                     HStack(spacing: 10) {
-                        Text(r.label).foregroundStyle(r.slip ? Jardin.muted : Jardin.ink)
+                        Text(r.label).foregroundStyle(r.muted ? Jardin.muted : Jardin.ink)
                         Spacer()
                         Text(r.date.formatted(date: .abbreviated, time: .shortened)).foregroundStyle(Jardin.muted)
                     }

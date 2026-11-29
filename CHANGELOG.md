@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The money counter is now a piggy bank: take money out, optionally note what for, and see both what is left and the total saved since the start. Cash outs show up in the journal history.
 - Releases are built and uploaded to TestFlight by GitHub Actions when a GitHub release is published.
 - The widget now carries the same version and build number as the app.
 
