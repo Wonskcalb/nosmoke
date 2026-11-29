@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    name: Tests
+    # `macos-latest` stops at Xcode 26; the preview image is the one that has Xcode 27.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: |
+          xcode=$(ls -d /Applications/Xcode_27*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "${xcode:-/Applications/Xcode.app}/Contents/Developer"
+          xcodebuild -version
+      - name: Generate the project
+        run: |
+          command -v xcodegen || brew install xcodegen
+          xcodegen generate
+      - name: Unit tests
+        run: |
+          simulator=$(xcrun simctl list devices available | grep -m1 -E '^ +iPhone' | grep -oE '[0-9A-F-]{36}')
+          xcodebuild test -project NoSmoke.xcodeproj -scheme NoSmoke \
+            -destination "id=$simulator" -derivedDataPath build \
+            DEVELOPMENT_TEAM= CODE_SIGN_IDENTITY=-

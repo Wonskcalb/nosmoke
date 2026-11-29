@@ -5,7 +5,7 @@ Bug reports, ideas and pull requests are welcome. If you are quitting yourself a
 ## Getting started
 
 1. `brew install xcodegen && xcodegen generate`
-2. In `project.yml`, set `DEVELOPMENT_TEAM` to your team, and change the bundle IDs and the App Group (`group.<bundle id>`) to ones you own. Regenerate.
+2. Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set your team (git-ignored). In `project.yml`, change the bundle IDs and the App Group (`group.<bundle id>`) to ones you own. Regenerate.
 3. Open `NoSmoke.xcodeproj` and run the `NoSmoke` scheme.
 
 ## Where things live
