@@ -41,8 +41,8 @@ The app is in French. The code and docs are in English.
 
 - **Today.** How long since the last cigarette, how many you didn't smoke and what that kept in your pocket. Super Patch tells you whether today's patch is on and suggests where the next one goes, rotating through six sites so the skin gets a rest.
 - **Lozenges, paced.** One tap per lozenge, a daily cap you set, and a two-hour recharge ring between doses. Micro, the little carrier, gets visibly loaded as the day fills up.
-- **Breathe.** A craving usually passes within minutes. A ten-minute paced breathing timer (in 4 s, out 6 s) and a short list of things to do with your hands until it does.
-- **Journal.** Log a craving in two taps: how strong (five clouds, from wisp to thunderstorm) and what set it off. After a few days, it shows when your cravings cluster and what triggers them most. A slip is logged as a fact, not a failure: the counter restarts and that's it.
+- **Cravings.** Everything for the moment a craving hits, on one screen. Log it in two taps: how strong (five clouds, from wisp to thunderstorm) and what set it off. Then breathe it out with a ten-minute paced timer (in 4 s, out 6 s) and a short list of things to do with your hands. After a few days, it shows when your cravings cluster and what triggers them most. A slip is logged as a fact, not a failure: the counter restarts and that's it.
+- **Journal.** The history: cravings, slips and money taken out of the piggy bank.
 - **Plan.** The usual 21 → 14 → 7 mg taper, four weeks each, fully editable. A reminder at patch time every morning, and another when a new step starts.
 - **Widgets.** Home Screen (small, medium) and Lock Screen (circular, rectangular): day count, patch status, lozenges left.
 - **Something growing.** A plant in a pot grows with the days, a piggy bank fills with the money kept (take some out when you treat yourself, the total since the start stays), the lungs recover milestone by milestone.
@@ -80,7 +80,7 @@ One-time setup, in the repository's Actions secrets: `APPLE_TEAM_ID`, `ASC_KEY_I
 ## Layout
 
 ```
-NoSmoke/          The app: Today, Breathe, Journal, Plan, onboarding, reminders
+NoSmoke/          The app: Today, Cravings, Journal, Plan, onboarding, reminders
 NoSmokeWidgets/   WidgetKit extension: Home Screen and Lock Screen widgets
 Shared/           Model, persistence, the "Jardin" theme, and the characters
 Shared/Characters Super Patch, Micro, the craving clouds, the garden — all drawn in SwiftUI
