@@ -77,10 +77,14 @@ struct SettingsView: View {
                 }
                 .padding(.top, 20)
 
-                Text("À ajuster avec ta notice et ton médecin.")
+                Text("Les paliers se décident avec ton médecin ou ton pharmacien.")
                     .font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 12)
+
+                line.padding(.vertical, 24)
+
+                about
             }
             .padding(.horizontal, 24)
             .padding(.top, 12)
@@ -96,6 +100,24 @@ struct SettingsView: View {
         }
         .screenBackground()
         .onDisappear { Reminders.refresh(store.s) }
+    }
+
+    private var about: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Sources").font(Jardin.serif(19))
+            Text("Les repères santé sont des moyennes, pas un diagnostic.")
+                .font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
+            source("Bienfaits de l'arrêt, NHS (en anglais)", "https://www.nhs.uk/better-health/quit-smoking/")
+            source("Bienfaits de l'arrêt, OMS", "https://www.who.int/fr/news-room/questions-and-answers/item/tobacco-health-benefits-of-smoking-cessation")
+            source("Traitements, Tabac Info Service", "https://tabac-info-service.fr/j-arrete-de-fumer/je-choisis-un-traitement-adapte-pour-arreter-de-fumer")
+            source("Politique de confidentialité", "https://github.com/Wonskcalb/nosmoke/blob/main/PRIVACY.md")
+        }
+    }
+
+    private func source(_ title: String, _ url: String) -> some View {
+        Link(destination: URL(string: url)!) {
+            Text(title).font(Jardin.sans(14.5, weight: .medium)).underline().foregroundStyle(Jardin.terra)
+        }
     }
 
     private func fact<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {

@@ -134,7 +134,11 @@ struct OnboardingView: View {
 
     private var patches: some View {
         VStack(alignment: .leading, spacing: 0) {
-            title("Tes patchs", "Choisis le dosage de départ : le plan se remplit selon la notice, puis ajuste chaque palier.")
+            title("Tes patchs", "Le dosage et la durée de chaque palier se décident avec ton médecin ou ton pharmacien, pas avec l'app. Reporte ici ce que vous avez prévu.")
+            Text("Les valeurs affichées ne sont qu'un exemple, à remplacer par les tiennes.")
+                .font(Jardin.sans(15, weight: .semibold)).foregroundStyle(Jardin.terra)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
             HStack(spacing: 10) {
                 Text("Je commence à").font(Jardin.sans(15))
                 Segmented(selection: $startMg, options: [7, 14, 21])
@@ -150,8 +154,6 @@ struct OnboardingView: View {
                 DatePicker("", selection: patchTime, displayedComponents: .hourAndMinute)
                     .datePickerStyle(.compact).labelsHidden()
             }
-            Text("À ajuster avec ta notice et ton médecin.")
-                .font(Jardin.sans(13)).foregroundStyle(Jardin.muted).padding(.top, 8)
         }
     }
 

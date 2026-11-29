@@ -28,7 +28,8 @@ struct NoSmokeApp: App {
                 .foregroundStyle(Jardin.ink)
                 .preferredColorScheme(.light)
                 .environment(\.locale, Locale(identifier: "fr_FR"))
-                .onAppear { if store.s.onboarded == true { Reminders.refresh(store.s) } }
+                // -screenshots keeps the notification prompt, which simctl cannot answer, off the captures.
+                .onAppear { if store.s.onboarded == true, !UserDefaults.standard.bool(forKey: "screenshots") { Reminders.refresh(store.s) } }
                 .onChange(of: phase) { if phase == .active { store.reload() } }
         }
     }
