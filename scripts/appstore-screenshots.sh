@@ -22,7 +22,7 @@ for dir in "$(xcrun simctl get_app_container "$udid" $bundle data)/Documents" \
 done
 
 i=0
-for name in today breathe journal plan; do
+for name in today cravings journal plan; do
     xcrun simctl launch --terminate-running-process "$udid" $bundle -tab $i -screenshots YES -AppleLanguages "(fr)" -AppleLocale fr_FR >/dev/null
     sleep 10
     xcrun simctl io "$udid" screenshot "docs/appstore/$((i + 1))-$name.png"

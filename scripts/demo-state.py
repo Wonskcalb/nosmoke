@@ -18,4 +18,5 @@ print(json.dumps({
     "cravings": [new(date=midnight - (d + 1) * DAY + hours[d % len(hours)] * HOUR + d * 120, intensity=1 + (d * 3) % 5,
                      trigger=triggers[d % len(triggers)]) for d in range(16)],
     "slips": [],
+    "cashOuts": [new(date=midnight - DAY + 19 * HOUR, amount=40, note="Resto")],
 }, ensure_ascii=False))
