@@ -65,7 +65,7 @@ Set your own signing team (copy `Config/Local.xcconfig.example` to `Config/Local
 
 ## Releasing
 
-Every pull request and every push to `main` runs the tests. Publishing a GitHub release with a `vX.Y.Z` tag on `main` runs them again, then builds the app and uploads it to TestFlight:
+Every pull request runs the tests. Every push to `main` runs them, then builds the app and uploads it to TestFlight as a new build of the latest released version (the newest `vX.Y.Z` tag). Publishing a GitHub release with a `vX.Y.Z` tag on `main` does the same for that version, which is how a new version number starts:
 
 ```bash
 gh release create v1.0.1 --generate-notes
