@@ -47,6 +47,8 @@ struct AppState: Codable {
     var slips: [Slip] = []
     // Must stay optional: synthesized decoding rejects a missing key, and older state.json files have none.
     var cashOuts: [CashOut]?
+    // Days marked "no patch today", stored as the moment the user said so. Optional for the same reason as cashOuts.
+    var patchSkips: [Date]?
 }
 
 extension AppState {
@@ -54,6 +56,49 @@ extension AppState {
     var tabletsToday: [Date] { tablets.filter(Calendar.current.isDateInToday) }
     var patchToday: PatchLog? { patches.last { Calendar.current.isDateInToday($0.date) } }
     var nextSite: String { sites[((sites.firstIndex(of: patches.last?.site ?? "") ?? -1) + 1) % sites.count] }
+
+    func patchSkipped(on day: Date, calendar cal: Calendar = .current) -> Bool {
+        (patchSkips ?? []).contains { cal.isDate($0, inSameDayAs: day) }
+    }
+
+    var patchSkippedToday: Bool { patchSkipped(on: .now) }
+
+    // A patch worn more than a day is tired, unless the user has said since then that they went without one:
+    // on a day off, and the day after, there is no old patch left to change.
+    func patchMood(_ now: Date, calendar cal: Calendar = .current) -> PatchMood {
+        let today = patches.last { cal.isDate($0.date, inSameDayAs: now) }
+        if let last = patches.last, now.timeIntervalSince(last.date) > 86400,
+           !patchSkipped(on: now, calendar: cal), !(patchSkips ?? []).contains(where: { $0 > last.date }) {
+            return .tired
+        }
+        return today != nil ? .flying : .sleeping
+    }
+
+    // Skipping only stands for a day without a patch, so it is refused once one is logged that day.
+    mutating func skipPatch(_ now: Date, calendar cal: Calendar = .current) {
+        guard !patchSkipped(on: now, calendar: cal), !patches.contains(where: { cal.isDate($0.date, inSameDayAs: now) }) else { return }
+        patchSkips = (patchSkips ?? []) + [now]
+    }
+
+    mutating func unskipPatch(_ day: Date, calendar cal: Calendar = .current) {
+        patchSkips?.removeAll { cal.isDate($0, inSameDayAs: day) }
+    }
+
+    // Logging a patch on a day marked without one means the user changed their mind.
+    mutating func logPatch(_ log: PatchLog, calendar cal: Calendar = .current) {
+        unskipPatch(log.date, calendar: cal)
+        patches.append(log)
+    }
+
+    // One reminder per day at patch time, from `now` on, leaving out the days marked without a patch.
+    func patchReminderDates(from now: Date, days: Int, calendar cal: Calendar = .current) -> [Date] {
+        (0..<max(0, days)).compactMap { offset in
+            guard let day = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: now)),
+                  let at = cal.date(bySettingHour: patchHour, minute: patchMinute, second: 0, of: day),
+                  at > now, !patchSkipped(on: day, calendar: cal) else { return nil }
+            return at
+        }
+    }
 
     func avoided(_ now: Date) -> Int {
         max(0, Int(now.timeIntervalSince(quitDate) / 86400 * Double(cigsPerDay)) - slips.count)

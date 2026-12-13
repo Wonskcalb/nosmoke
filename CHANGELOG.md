@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A day without a patch can be noted from Today. Super Patch sleeps, the day is celebrated rather than flagged, the widget says so, that day's patch reminder is skipped and the site rotation stays put. The step, the day counter, the piggy bank and cravings are unchanged. The journal history now shows patches put on and days without one.
 - Ready for the App Store: privacy policy and manifest, links to health sources, and onboarding states that patch steps are decided with a doctor.
 - History dates are shown in French.
 - The Breathe tab is now Cravings: the breathing timer up front, a one-line entry that opens a sheet to log a craving or a slip, and what you learn about your cravings below.

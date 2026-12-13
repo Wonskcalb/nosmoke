@@ -35,11 +35,7 @@ struct WidgetView: View {
         return max(1, d + 1)
     }
 
-    private var mood: PatchMood {
-        if s.patchToday != nil { return .flying }
-        if let last = s.patches.last, now.timeIntervalSince(last.date) > 86400 { return .tired }
-        return .sleeping
-    }
+    private var mood: PatchMood { s.patchMood(now) }
 
     private var tabletCaption: String {
         if tablets >= s.tabletCap { return "plafond atteint" }
@@ -48,7 +44,9 @@ struct WidgetView: View {
     }
 
     private var patchStatus: String {
-        guard let p = s.patchToday else { return "patch à poser" }
+        guard let p = s.patches.last(where: { Calendar.current.isDate($0.date, inSameDayAs: now) }) else {
+            return s.patchSkipped(on: now) ? "journée sans patch" : "patch à poser"
+        }
         let c = Calendar.current.dateComponents([.hour, .minute], from: p.date)
         return String(format: "patch posé · %d:%02d", c.hour ?? 0, c.minute ?? 0)
     }

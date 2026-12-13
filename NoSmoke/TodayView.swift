@@ -65,9 +65,9 @@ struct TodayView: View {
 
     private func patchHero(_ now: Date) -> some View {
         let s = store.s
-        let last = s.patches.last
-        let tired = last.map { now.timeIntervalSince($0.date) > 86400 } ?? false
-        let mood: PatchMood = tired ? .tired : s.patchToday != nil ? .flying : .sleeping
+        let mood = s.patchMood(now)
+        let tired = mood == .tired
+        let skipped = s.patchSkipped(on: now)
         let info = stepInfo(plan: s.plan, start: s.quitDate, now: now)
         return VStack(spacing: 0) {
             SuperPatchView(mood: mood, autoplay: true, idle: true)
@@ -77,10 +77,22 @@ struct TodayView: View {
                 .padding(.top, mood == .flying ? -8 : 22).padding(.bottom, mood == .flying ? -30 : 6)
             if let p = s.patchToday, !tired {
                 Text("Posé à \(clock(p.date)) · \(p.site.lowercased())").font(Jardin.sans(13)).foregroundStyle(Jardin.ink)
+            } else if skipped {
+                Text("Journée sans patch, ça se fête · il dort").multilineTextAlignment(.center).font(Jardin.sans(13)).foregroundStyle(Jardin.ink)
+                Button { setSkipped(false, now) } label: {
+                    Text("Finalement, j'en pose un").font(Jardin.sans(12)).foregroundStyle(Jardin.muted)
+                        .padding(.vertical, 6).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
             } else {
                 Button { showPatch = true } label: {
                     Text(tired ? "Il a donné tout ce qu'il avait · change-le" : "Il t'attend · pose-le quand tu sors de la douche")
                         .font(Jardin.sans(13)).foregroundStyle(Jardin.terra).underline().multilineTextAlignment(.center)
+                }
+                .buttonStyle(.plain)
+                Button { setSkipped(true, now) } label: {
+                    Text("Pas de patch aujourd'hui").font(Jardin.sans(12)).foregroundStyle(Jardin.muted)
+                        .padding(.vertical, 6).contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
@@ -98,6 +110,11 @@ struct TodayView: View {
                 .font(Jardin.sans(12)).foregroundStyle(Jardin.muted).padding(.top, 8)
         }
         .frame(maxWidth: .infinity)
+    }
+
+    private func setSkipped(_ skipped: Bool, _ now: Date) {
+        if skipped { store.s.skipPatch(now) } else { store.s.unskipPatch(now) }
+        Reminders.refreshIfAllowed(store.s)
     }
 
     private func micro(_ now: Date) -> some View {
@@ -243,7 +260,7 @@ struct PatchSheet: View {
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Enregistrer") { store.s.patches.append(PatchLog(date: date, site: site)); dismiss() }
+                    Button("Enregistrer") { store.s.logPatch(PatchLog(date: date, site: site)); Reminders.refreshIfAllowed(store.s); dismiss() }
                 }
             }
         }

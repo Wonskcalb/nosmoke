@@ -18,7 +18,8 @@ final class Store: ObservableObject {
         let lines = (0..<14).compactMap { i -> String? in
             guard let day = cal.date(byAdding: .day, value: -i, to: .now), day >= cal.startOfDay(for: s.quitDate) else { return nil }
             let on = { (d: Date) in cal.isDate(d, inSameDayAs: day) }
-            return "\(day.formatted(date: .abbreviated, time: .omitted)) : \(s.tablets.filter(on).count) comprimés, \(s.cravings.filter { on($0.date) }.count) envies, \(s.slips.filter { on($0.date) }.count) cigarettes"
+            let patch = s.patchSkipped(on: day, calendar: cal) ? ", pas de patch" : ""
+            return "\(day.formatted(date: .abbreviated, time: .omitted)) : \(s.tablets.filter(on).count) comprimés, \(s.cravings.filter { on($0.date) }.count) envies, \(s.slips.filter { on($0.date) }.count) cigarettes\(patch)"
         }
         let plan = s.plan.map { "\($0.mg) mg × \($0.days) j" }.joined(separator: " ; ")
         return "Arrêt du tabac depuis le \(s.quitDate.formatted(date: .long, time: .omitted)). Plan de patch : \(plan).\n" + lines.joined(separator: "\n")
@@ -31,8 +32,6 @@ enum Reminders {
         center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
             center.removeAllPendingNotificationRequests()
-            add(center, "patch", "Changer le patch", "Retire l'ancien et pose le nouveau sur une peau propre et sèche, ailleurs qu'hier.",
-                UNCalendarNotificationTrigger(dateMatching: DateComponents(hour: s.patchHour, minute: s.patchMinute), repeats: true))
             let cal = Calendar.current
             var acc = 0
             for (i, p) in s.plan.enumerated() {
@@ -43,7 +42,21 @@ enum Reminders {
                 }
                 acc += p.days
             }
+            // One dated reminder per day instead of a repeating one, so a day marked without a patch can be left out.
+            // iOS keeps at most 64 pending requests; the app tops this up every time it comes to the foreground.
+            let paliers = max(0, s.plan.count - 1)
+            for at in s.patchReminderDates(from: .now, days: min(30, 64 - paliers), calendar: cal) {
+                let c = cal.dateComponents([.year, .month, .day], from: at)
+                add(center, "patch-\(c.year!)-\(c.month!)-\(c.day!)", "Changer le patch", "Retire l'ancien et pose le nouveau sur une peau propre et sèche, ailleurs qu'hier.",
+                    UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false))
+            }
         }
+    }
+
+    // -screenshots keeps the notification prompt, which simctl cannot answer, off the captures.
+    static func refreshIfAllowed(_ s: AppState) {
+        guard s.onboarded == true, !UserDefaults.standard.bool(forKey: "screenshots") else { return }
+        refresh(s)
     }
 
     private static func add(_ c: UNUserNotificationCenter, _ id: String, _ title: String, _ body: String, _ trigger: UNNotificationTrigger) {

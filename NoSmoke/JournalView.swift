@@ -6,10 +6,13 @@ struct JournalView: View {
     private struct Row: Identifiable { let id = UUID(); let date: Date; let muted: Bool; let label: String }
 
     private var rows: [Row] {
-        (store.s.cravings.map { Row(date: $0.date, muted: false, label: intensityLabels[$0.intensity - 1] + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
-         + store.s.slips.map { Row(date: $0.date, muted: true, label: "Cigarette fumée" + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
-         + (store.s.cashOuts ?? []).map { Row(date: $0.date, muted: false, label: "\(euros($0.amount)) sortis de la tirelire" + ($0.note.isEmpty ? "" : " · \($0.note)")) })
-            .sorted { $0.date > $1.date }
+        let s = store.s
+        let cravings: [Row] = s.cravings.map { Row(date: $0.date, muted: false, label: intensityLabels[$0.intensity - 1] + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
+        let slips: [Row] = s.slips.map { Row(date: $0.date, muted: true, label: "Cigarette fumée" + ($0.trigger.isEmpty ? "" : " · \($0.trigger)")) }
+        let cashOuts: [Row] = (s.cashOuts ?? []).map { Row(date: $0.date, muted: false, label: "\(euros($0.amount)) sortis de la tirelire" + ($0.note.isEmpty ? "" : " · \($0.note)")) }
+        let patches: [Row] = s.patches.map { Row(date: $0.date, muted: true, label: "Patch posé · \($0.site.lowercased())") }
+        let skips: [Row] = (s.patchSkips ?? []).map { Row(date: $0, muted: false, label: "Journée sans patch · ça se fête") }
+        return (cravings + slips + cashOuts + patches + skips).sorted { $0.date > $1.date }
     }
 
     private var days: [(day: Date, rows: [Row])] {
