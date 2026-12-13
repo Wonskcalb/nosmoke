@@ -19,6 +19,12 @@ struct SettingsView: View {
     }
 
     var body: some View {
+        NavigationStack {
+            content.toolbar(.hidden, for: .navigationBar)
+        }
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text("Plan").font(Jardin.serif(34)).padding(.top, 6)
@@ -35,6 +41,20 @@ struct SettingsView: View {
                         DatePicker("", selection: patchTime, displayedComponents: .hourAndMinute)
                             .datePickerStyle(.compact).labelsHidden()
                     }
+                    line
+                    NavigationLink {
+                        PatchSitesView()
+                    } label: {
+                        HStack {
+                            Text("Personnaliser les endroits").font(Jardin.sans(14.5, weight: .medium)).foregroundStyle(Jardin.ink)
+                            Spacer()
+                            Text("\(store.s.sites.count)").font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted)
+                            Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Jardin.muted)
+                        }
+                        .padding(.vertical, 14)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
                     line
                     fact("Comprimés") {
                         VStack(alignment: .leading, spacing: 10) {

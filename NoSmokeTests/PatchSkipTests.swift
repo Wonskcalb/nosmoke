@@ -17,7 +17,7 @@ final class PatchSkipTests: XCTestCase {
         s.quitDate = at(1, 9)
         s.patchHour = 8
         s.patchMinute = 0
-        s.patches = [PatchLog(date: at(9, 8), site: sites[0])]
+        s.patches = [PatchLog(date: at(9, 8), site: defaultSites[0])]
         return s
     }
 
@@ -50,12 +50,12 @@ final class PatchSkipTests: XCTestCase {
     func testRotationDoesNotMoveOnASkippedDay() {
         var s = state()
         let next = s.nextSite
-        XCTAssertEqual(next, sites[1])
+        XCTAssertEqual(next, defaultSites[1])
         s.skipPatch(at(10, 7), calendar: cal)
         XCTAssertEqual(s.nextSite, next)
         s.logPatch(PatchLog(date: at(11, 8), site: s.nextSite), calendar: cal)
-        XCTAssertEqual(s.patches.last?.site, sites[1])
-        XCTAssertEqual(s.nextSite, sites[2])
+        XCTAssertEqual(s.patches.last?.site, defaultSites[1])
+        XCTAssertEqual(s.nextSite, defaultSites[2])
     }
 
     func testCannotSkipADayThatAlreadyHasAPatch() {

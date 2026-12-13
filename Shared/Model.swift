@@ -49,13 +49,62 @@ struct AppState: Codable {
     var cashOuts: [CashOut]?
     // Days marked "no patch today", stored as the moment the user said so. Optional for the same reason as cashOuts.
     var patchSkips: [Date]?
+    // The user's own list of patch sites, in rotation order; nil means the default list. Optional for the same reason as cashOuts.
+    var patchSites: [String]?
 }
 
 extension AppState {
     var lastCig: Date { ([quitDate] + slips.map(\.date)).max()! }
     var tabletsToday: [Date] { tablets.filter(Calendar.current.isDateInToday) }
     var patchToday: PatchLog? { patches.last { Calendar.current.isDateInToday($0.date) } }
-    var nextSite: String { sites[((sites.firstIndex(of: patches.last?.site ?? "") ?? -1) + 1) % sites.count] }
+    var sites: [String] { patchSites ?? defaultSites }
+
+    // Logged patches keep the site name they were stored with, so editing the list never rewrites history.
+    // The rotation follows the last patch; if that site is no longer in the list, it goes to the site unused for the longest
+    // (never used first), which keeps rotating instead of restarting at the top.
+    var nextSite: String {
+        let list = sites
+        guard !list.isEmpty else { return "" }
+        if let last = patches.last?.site, let i = list.firstIndex(of: last) { return list[(i + 1) % list.count] }
+        guard !patches.isEmpty else { return list[0] }
+        func lastUse(_ site: String) -> Date { patches.last { $0.site == site }?.date ?? .distantPast }
+        return list.min { lastUse($0) < lastUse($1) } ?? list[0]
+    }
+
+    static func cleanSite(_ name: String) -> String {
+        name.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+
+    func canAddSite(_ name: String) -> Bool {
+        let n = Self.cleanSite(name)
+        return !n.isEmpty && n.count <= 40 && !sites.contains { $0.compare(n, options: [.caseInsensitive, .diacriticInsensitive]) == .orderedSame }
+    }
+
+    @discardableResult
+    mutating func addSite(_ name: String) -> Bool {
+        guard canAddSite(name) else { return false }
+        patchSites = sites + [Self.cleanSite(name)]
+        return true
+    }
+
+    // At least one site always stays, since a patch needs somewhere to go.
+    mutating func removeSites(_ names: Set<String>) {
+        let kept = sites.filter { !names.contains($0) }
+        guard !kept.isEmpty else { return }
+        patchSites = kept
+    }
+
+    mutating func moveSites(from offsets: IndexSet, to destination: Int) {
+        // Same result as SwiftUI's move(fromOffsets:toOffset:), kept here so the widget target need not import SwiftUI.
+        let list = sites
+        let moved = offsets.sorted().filter { list.indices.contains($0) }.map { list[$0] }
+        var rest = list.enumerated().filter { !offsets.contains($0.offset) }
+        let at = rest.firstIndex { $0.offset >= destination } ?? rest.count
+        rest.insert(contentsOf: moved.map { (-1, $0) }, at: at)
+        patchSites = rest.map(\.element)
+    }
+
+    mutating func resetSites() { patchSites = nil }
 
     func patchSkipped(on day: Date, calendar cal: Calendar = .current) -> Bool {
         (patchSkips ?? []).contains { cal.isDate($0, inSameDayAs: day) }
@@ -192,7 +241,7 @@ let milestones: [(TimeInterval, String)] = [
 let triggers = ["Café", "Après repas", "Stress", "Alcool", "Ennui", "Social", "Pause", "Conduite"]
 let intensityLabels = ["Légère", "Présente", "Bien là", "Forte", "Très forte"]
 let triggerIcons = ["Café": "cup.and.saucer", "Après repas": "fork.knife", "Stress": "bolt", "Alcool": "wineglass", "Ennui": "hourglass", "Social": "person.2", "Pause": "pause.circle", "Conduite": "car"]
-let sites = ["Bras gauche", "Bras droit", "Hanche gauche", "Hanche droite", "Dos gauche", "Dos droit"]
+let defaultSites = ["Bras gauche", "Bras droit", "Hanche gauche", "Hanche droite", "Dos gauche", "Dos droit"]
 
 func euroAmount(_ v: Double) -> String { String(format: "%.2f", v).replacingOccurrences(of: ".", with: ",") }
 func euros(_ v: Double) -> String { euroAmount(v) + "\u{00A0}€" }

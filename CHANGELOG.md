@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The patch sites can be customized from Plan, under "Personnaliser les endroits": add a site, delete by swipe or with "Sélectionner" (multi-select, then the bin), reorder, or go back to the default list. Patches already logged keep their site in the journal, and if the last site used is removed the rotation goes to the site unused for the longest.
 - A day without a patch can be noted from Today. Super Patch sleeps, the day is celebrated rather than flagged, the widget says so, that day's patch reminder is skipped and the site rotation stays put. The step, the day counter, the piggy bank and cravings are unchanged. The journal history now shows patches put on and days without one.
 - Ready for the App Store: privacy policy and manifest, links to health sources, and onboarding states that patch steps are decided with a doctor.
 - History dates are shown in French.

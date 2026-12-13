@@ -252,7 +252,7 @@ struct PatchSheet: View {
         NavigationStack {
             Form {
                 DatePicker("Heure de pose", selection: $date, displayedComponents: .hourAndMinute)
-                Picker("Endroit", selection: $site) { ForEach(sites, id: \.self, content: Text.init) }
+                Picker("Endroit", selection: $site) { ForEach(store.s.sites, id: \.self, content: Text.init) }
             }
             .themedForm()
             .navigationTitle("Patch posé")
