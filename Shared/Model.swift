@@ -98,10 +98,14 @@ extension AppState {
         // Same result as SwiftUI's move(fromOffsets:toOffset:), kept here so the widget target need not import SwiftUI.
         let list = sites
         let moved = offsets.sorted().filter { list.indices.contains($0) }.map { list[$0] }
-        var rest = list.enumerated().filter { !offsets.contains($0.offset) }
-        let at = rest.firstIndex { $0.offset >= destination } ?? rest.count
-        rest.insert(contentsOf: moved.map { (-1, $0) }, at: at)
-        patchSites = rest.map(\.element)
+        var rest: [String] = []
+        var insertAt = 0
+        for (i, name) in list.enumerated() where !offsets.contains(i) {
+            if i < destination { insertAt = rest.count + 1 }
+            rest.append(name)
+        }
+        rest.insert(contentsOf: moved, at: min(insertAt, rest.count))
+        patchSites = rest
     }
 
     mutating func resetSites() { patchSites = nil }
