@@ -19,12 +19,12 @@ struct PatchSitesView: View {
                 ForEach(list, id: \.self) { site in
                     Text(site).font(Jardin.sans(16)).foregroundStyle(Jardin.ink)
                         .listRowBackground(Jardin.paper)
-                        .deleteDisabled(list.count <= 1)
+                        .deleteDisabled(selecting || list.count <= 1)
                 }
                 .onDelete { offsets in store.s.removeSites(Set(offsets.map { list[$0] })) }
                 .onMove { store.s.moveSites(from: $0, to: $1) }
             } footer: {
-                Text("Le patch passe d'un endroit au suivant, dans cet ordre. Les patchs déjà posés gardent leur endroit dans le journal, même s'il quitte la liste. « Sélectionner » permet aussi de réordonner. Garde au moins un endroit.")
+                Text("Le patch passe d'un endroit au suivant, dans cet ordre. Les patchs déjà posés gardent leur endroit dans le journal, même s'il quitte la liste. « Modifier » permet de réordonner et de supprimer plusieurs endroits. Garde au moins un endroit.")
                     .font(Jardin.sans(13)).foregroundStyle(Jardin.muted)
             }
             if !selecting {
@@ -50,9 +50,10 @@ struct PatchSitesView: View {
         .themedForm()
         .navigationTitle("Endroits du patch")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar) // the floating tab bar would cover the bin
         .toolbar {
             ToolbarItem(placement: .primaryAction) {
-                Button(selecting ? "OK" : "Sélectionner") {
+                Button(selecting ? "OK" : "Modifier") {
                     selecting.toggle()
                     selection = []
                 }
