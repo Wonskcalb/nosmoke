@@ -25,6 +25,7 @@ struct TodayView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     header(tl.date)
+                    if let m = store.s.pendingMilestone(tl.date) { milestoneCard(m, tl.date) }
                     patchHero(tl.date)
                     divider.padding(.vertical, 24)
                     micro(tl.date)
@@ -61,6 +62,21 @@ struct TodayView: View {
             Text("\(n) cigarette\(n > 1 ? "s" : "") laissée\(n > 1 ? "s" : "") de côté · \(euros(s.saved(now))) gardés")
                 .font(Jardin.sans(15)).foregroundStyle(Jardin.muted).padding(.top, 12)
         }
+    }
+
+    private func milestoneCard(_ m: Milestone, _ now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(m.title).font(Jardin.serif(24)).foregroundStyle(Jardin.ink)
+            Text(m.message).font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted).padding(.top, 6)
+            Button { store.s.celebrate(m, now) } label: {
+                Text("Merci").font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra).underline()
+                    .padding(.vertical, 10).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 22)
+        .overlay(alignment: .top) { Rectangle().fill(Jardin.line).frame(height: 1).padding(.top, 10) }
     }
 
     private func patchHero(_ now: Date) -> some View {
