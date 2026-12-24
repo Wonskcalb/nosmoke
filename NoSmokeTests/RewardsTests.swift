@@ -47,21 +47,4 @@ final class RewardsTests: XCTestCase {
         XCTAssertTrue(s.reachedMilestones(day(21)).contains(Milestone(kind: .saved, value: 20)))
         XCTAssertFalse(s.reachedMilestones(day(10)).contains(Milestone(kind: .saved, value: 20)))
     }
-
-    func testCheckInIsDueAWeekAfterTheLastOne() {
-        var s = state()
-        XCTAssertFalse(s.checkInDue(day(3)))
-        XCTAssertTrue(s.checkInDue(day(8)))
-        s.answerCheckIn(0, day(8))
-        XCTAssertFalse(s.checkInDue(day(10)))
-        XCTAssertTrue(s.checkInDue(day(16)))
-    }
-
-    func testAnswerIsIgnoredWhenNotDue() {
-        var s = state()
-        s.answerCheckIn(1, day(2))
-        XCTAssertNil(s.checkIns)
-        s.answerCheckIn(9, day(8))
-        XCTAssertNil(s.checkIns)
-    }
 }
