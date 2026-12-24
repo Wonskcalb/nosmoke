@@ -1,6 +1,6 @@
 import Foundation
 
-// Symbolic landmarks and the weekly check-in. Pure logic, so it can be tested without a view.
+// Symbolic landmarks. Pure logic, so it can be tested without a view.
 
 enum MilestoneKind: String, CaseIterable {
     case smokeFree, patchFree, saved
@@ -55,23 +55,6 @@ let smokeFreeLandmarks = [7, 14, 30, 60, 100, 180, 365]
 let patchFreeLandmarks = [3, 7, 14, 30]
 let savedLandmarks = [20, 50, 100, 250, 500, 1000]
 
-struct CheckIn: Codable, Identifiable {
-    var id = UUID()
-    var date: Date
-    // 0 good, 1 so-so, 2 hard
-    var mood: Int
-}
-
-let checkInMoods = ["Plutôt bien", "Comme ci, comme ça", "Pas facile"]
-
-func checkInReply(_ mood: Int) -> String {
-    switch mood {
-    case 0: return "Content de l'entendre. Continue comme ça, à ton rythme."
-    case 1: return "Une semaine en demi-teinte, ça arrive. Tu es toujours là, c'est l'essentiel."
-    default: return "Merci de l'avoir dit. Les semaines difficiles comptent aussi. Si une envie monte, l'onglet Envies est là."
-    }
-}
-
 extension AppState {
     func smokeFreeDays(_ now: Date) -> Int { max(0, Int(now.timeIntervalSince(lastCig) / 86400)) }
 
@@ -100,23 +83,5 @@ extension AppState {
     mutating func celebrate(_ m: Milestone, _ now: Date) {
         let lower = reachedMilestones(now).filter { $0.kind == m.kind && $0.value <= m.value }
         celebrated = Array(Set((celebrated ?? []) + lower.map(\.id) + [m.id])).sorted()
-    }
-
-    // The check-in is due a week after the last one, or after the quit date for the first.
-    func checkInDue(_ now: Date) -> Bool {
-        now.timeIntervalSince((checkIns ?? []).map(\.date).max() ?? quitDate) >= 7 * 86400
-    }
-
-    mutating func answerCheckIn(_ mood: Int, _ now: Date) {
-        guard checkInDue(now), checkInMoods.indices.contains(mood) else { return }
-        checkIns = (checkIns ?? []) + [CheckIn(date: now, mood: mood)]
-    }
-
-    // What the week looked like, shown above the question.
-    func weekRecap(_ now: Date) -> String {
-        let n = cravings.filter { now.timeIntervalSince($0.date) < 7 * 86400 && $0.date <= now }.count
-        let kept = max(0, saved(now) - saved(now.addingTimeInterval(-7 * 86400)))
-        let cravingsText = n == 0 ? "aucune envie notée" : "\(n) envie\(n > 1 ? "s" : "") traversée\(n > 1 ? "s" : "")"
-        return "Cette semaine : \(cravingsText), \(euros(kept)) gardés."
     }
 }

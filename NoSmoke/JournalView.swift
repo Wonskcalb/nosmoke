@@ -12,8 +12,7 @@ struct JournalView: View {
         let cashOuts: [Row] = (s.cashOuts ?? []).map { Row(date: $0.date, muted: false, label: "\(euros($0.amount)) sortis de la tirelire" + ($0.note.isEmpty ? "" : " · \($0.note)")) }
         let patches: [Row] = s.patches.map { Row(date: $0.date, muted: true, label: "Patch posé · \($0.site.lowercased())") }
         let skips: [Row] = (s.patchSkips ?? []).map { Row(date: $0, muted: false, label: "Journée sans patch · ça se fête") }
-        let checkIns: [Row] = (s.checkIns ?? []).map { Row(date: $0.date, muted: false, label: "Bilan de la semaine · " + checkInMoods[min($0.mood, checkInMoods.count - 1)].lowercased()) }
-        return (cravings + slips + cashOuts + patches + skips + checkIns).sorted { $0.date > $1.date }
+        return (cravings + slips + cashOuts + patches + skips).sorted { $0.date > $1.date }
     }
 
     private var days: [(day: Date, rows: [Row])] {
