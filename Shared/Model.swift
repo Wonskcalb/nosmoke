@@ -53,6 +53,8 @@ struct AppState: Codable {
     var patchSites: [String]?
     // Landmark ids the user has acknowledged. Optional for the same reason as cashOuts.
     var celebrated: [String]?
+    // The weekly check-in answers. Optional for the same reason as cashOuts.
+    var checkIns: [CheckIn]?
 }
 
 extension AppState {

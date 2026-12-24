@@ -19,6 +19,7 @@ struct TodayView: View {
     @State private var showPatch = false
     @State private var showCashOut = false
     @State private var confirmUndo = false
+    @State private var reply: String?
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
@@ -26,6 +27,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     header(tl.date)
                     if let m = store.s.pendingMilestone(tl.date) { milestoneCard(m, tl.date) }
+                    else if store.s.checkInDue(tl.date) || reply != nil { checkInCard(tl.date) }
                     patchHero(tl.date)
                     divider.padding(.vertical, 24)
                     micro(tl.date)
@@ -73,6 +75,39 @@ struct TodayView: View {
                     .padding(.vertical, 10).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 22)
+        .overlay(alignment: .top) { Rectangle().fill(Jardin.line).frame(height: 1).padding(.top, 10) }
+    }
+
+    private func checkInCard(_ now: Date) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let reply {
+                Text(reply).font(Jardin.sans(14.5)).foregroundStyle(Jardin.ink)
+                Button { self.reply = nil } label: {
+                    Text("Merci").font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra).underline()
+                        .padding(.vertical, 10).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } else {
+                Text("C'était bien cette semaine\u{202F}?").font(Jardin.serif(24)).foregroundStyle(Jardin.ink)
+                Text(store.s.weekRecap(now)).font(Jardin.sans(14)).foregroundStyle(Jardin.muted).padding(.top, 6)
+                HStack(spacing: 8) {
+                    ForEach(checkInMoods.indices, id: \.self) { i in
+                        Button {
+                            store.s.answerCheckIn(i, now)
+                            reply = checkInReply(i)
+                        } label: {
+                            Text(checkInMoods[i]).font(Jardin.sans(13, weight: .medium)).foregroundStyle(Jardin.ink)
+                                .multilineTextAlignment(.center).frame(maxWidth: .infinity).frame(minHeight: 44)
+                                .overlay(Capsule().strokeBorder(Jardin.line))
+                        }
+                        .buttonStyle(.plain)
+                    }
+                }
+                .padding(.top, 14)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 22)
