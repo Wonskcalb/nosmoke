@@ -51,6 +51,9 @@ struct AppState: Codable {
     var patchSkips: [Date]?
     // The user's own list of patch sites, in rotation order; nil means the default list. Optional for the same reason as cashOuts.
     var patchSites: [String]?
+    // Landmark ids the user has acknowledged, and the weekly check-in answers. Optional for the same reason as cashOuts.
+    var celebrated: [String]?
+    var checkIns: [CheckIn]?
 }
 
 extension AppState {

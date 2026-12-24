@@ -50,6 +50,12 @@ enum Reminders {
                 add(center, "patch-\(c.year!)-\(c.month!)-\(c.day!)", "Changer le patch", "Retire l'ancien et pose le nouveau sur une peau propre et sèche, ailleurs qu'hier.",
                     UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false))
             }
+            // A weekly nudge, Sunday evening: the answer is given on Today, where a card asks the question.
+            var weekly = DateComponents()
+            weekly.weekday = 1
+            weekly.hour = 18
+            add(center, "weekly-checkin", "Un petit bilan\u{202F}?", "C'était bien cette semaine\u{202F}? Deux secondes pour le dire.",
+                UNCalendarNotificationTrigger(dateMatching: weekly, repeats: true))
         }
     }
 
