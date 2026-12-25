@@ -183,8 +183,15 @@ private struct StagePlayer: View {
     }
 }
 
+/// Days since the quit date at which the plant reaches stage 2, 3, 4, 5, 6 and 7, matching the health landmarks.
+let plantStageDays = [3, 14, 30, 90, 180, 365]
+
+func plantStage(days: Double) -> Int {
+    1 + plantStageDays.filter { days >= Double($0) }.count
+}
+
 struct PlantView: View {
-    /// 0 graine, 1 pousse, 2 deux feuilles, 3 tige, 4 fleur
+    /// 0 graine, 1 pousse, 2 deux feuilles, 3 tige, 4 fleur, 5 bourgeon latéral, 6 deux fleurs, 7 trois fleurs
     var stage: Int
     var autoplay = false
 
@@ -205,6 +212,14 @@ struct PlantView: View {
     ]
     private static let stems = ["", "M60 88V68", "M60 88V58", "M60 88V42"]
 
+    private static func bloom(_ c: GraphicsContext, _ x: Double, _ y: Double, _ k: Double) {
+        for i in 0..<5 {
+            let a = Double(i * 72 - 90) * .pi / 180
+            c.shape(Path(ellipseIn: CGRect(x: x + 7 * k * cos(a) - 6 * k, y: y + 7 * k * sin(a) - 6 * k, width: 12 * k, height: 12 * k)), fill: Jardin.terra)
+        }
+        c.shape(Path(ellipseIn: CGRect(x: x - 4 * k, y: y - 4 * k, width: 8 * k, height: 8 * k)), fill: Jardin.paper)
+    }
+
     var body: some View {
         StagePlayer(width: 120, height: 136, duration: 1.5, autoplay: autoplay, label: "Plante") { ctx, t in
             let s = max(0, stage)
@@ -217,12 +232,16 @@ struct PlantView: View {
                     c.tf(f, leaf.1, leaf.2) { $0.shape(svgPath(leaf.0), fill: Jardin.ink) }
                 }
                 if s == 3 { c.shape(Path(ellipseIn: CGRect(x: 56, y: 32, width: 8, height: 12)), fill: Jardin.terra) }
-                if s >= 4 {
-                    for k in 0..<5 {
-                        let a = Double(k * 72 - 90) * .pi / 180
-                        c.shape(Path(ellipseIn: CGRect(x: 60 + 7 * cos(a) - 6, y: 28 + 7 * sin(a) - 6, width: 12, height: 12)), fill: Jardin.terra)
-                    }
-                    c.shape(Path(ellipseIn: CGRect(x: 56, y: 24, width: 8, height: 8)), fill: Jardin.paper)
+                if s >= 4 { Self.bloom(c, 60, 28, 1) }
+                // From stage 5 the plant keeps growing: a side shoot with a bud, then a flower, then a second shoot.
+                if s >= 5 {
+                    c.line("M60 84Q80 80 88 62")
+                    if s == 5 { c.shape(Path(ellipseIn: CGRect(x: 84, y: 50, width: 8, height: 12)), fill: Jardin.terra) }
+                    else { Self.bloom(c, 88, 54, 0.8) }
+                }
+                if s >= 7 {
+                    c.line("M60 84Q40 80 32 66")
+                    Self.bloom(c, 32, 58, 0.8)
                 }
             }
             ctx.tf(sample(Self.pot, t, dur: 0.8), 60, 130) { c in
