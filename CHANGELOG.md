@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The plant on Today keeps growing for the whole first year instead of stopping at one month: three more stages (a side shoot at 90 days, a second flower at 180, a third at 365) on top of the existing ones, in line with the health landmarks.
 - Today shows a short congratulation when a symbolic mark is reached (7, 14, 30... days without smoking, 3, 7, 14, 30 days without a patch, 20, 50, 100... euros kept), one at a time, retired with "Merci".
 - Once a week Today asks "C'était bien cette semaine ?" with a recap of the week (cravings overcome, euros kept) and three answers. The reply is kind, and the answer shows in the journal history. A repeating notification on Sunday at 18:00 brings the user back.
 - The patch sites can be customized from Plan, under "Personnaliser les endroits": add a site, delete by swipe or with "Modifier" (multi-select, then the bin), reorder, or go back to the default list. Patches already logged keep their site in the journal, and if the last site used is removed the rotation goes to the site unused for the longest.
