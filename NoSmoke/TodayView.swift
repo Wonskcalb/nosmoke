@@ -226,8 +226,9 @@ struct TodayView: View {
 
     private func plantRow(_ now: Date) -> some View {
         let days = now.timeIntervalSince(store.s.quitDate) / 86400
-        let stage = days >= 30 ? 4 : days >= 14 ? 3 : days >= 3 ? 2 : 1
-        let line = ["", "Ta pousse est sortie.", "Ta pousse se déploie.", "Ta plante prend de la hauteur.", "Ta plante est bien enracinée."][stage]
+        let stage = plantStage(days: days)
+        let line = ["", "Ta pousse est sortie.", "Ta pousse se déploie.", "Ta plante prend de la hauteur.", "Ta plante est bien enracinée.",
+                    "Une nouvelle branche part sur le côté.", "Ta plante a deux fleurs.", "Ta plante est en pleine floraison."][stage]
         return quiet(PlantView(stage: stage)) {
             Text(line + "\n").font(Jardin.sans(14.5)).foregroundStyle(Jardin.ink)
                 + Text("Elle grandit avec chaque jour.").font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted)
