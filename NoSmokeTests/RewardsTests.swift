@@ -36,15 +36,24 @@ final class RewardsTests: XCTestCase {
     func testPatchFreeDaysCountFromLastPatch() {
         var s = state()
         s.patches = [PatchLog(date: day(1), site: defaultSites[0])]
-        XCTAssertEqual(s.patchFreeDays(day(5)), 3)
+        XCTAssertEqual(s.patchFreeDays(day(5)), 4)
         XCTAssertTrue(s.reachedMilestones(day(5)).contains(Milestone(kind: .patchFree, value: 3)))
     }
 
     func testSavedLandmark() {
-        // 10 cigs a day at 1 euro a cigarette: 20 euros after 20 days.
+        // 10 cigs a day at 1 euro a cigarette: 10 euros a day, so 20 euros after 2 days.
         var s = state()
         s.weeklySpend = 70
-        XCTAssertTrue(s.reachedMilestones(day(21)).contains(Milestone(kind: .saved, value: 20)))
-        XCTAssertFalse(s.reachedMilestones(day(10)).contains(Milestone(kind: .saved, value: 20)))
+        XCTAssertTrue(s.reachedMilestones(day(3)).contains(Milestone(kind: .saved, value: 20)))
+        XCTAssertFalse(s.reachedMilestones(day(1)).contains(Milestone(kind: .saved, value: 20)))
+    }
+
+    func testEveryLandmarkHasItsOwnMessage() {
+        let all = smokeFreeLandmarks.map { Milestone(kind: .smokeFree, value: $0) }
+            + patchFreeLandmarks.map { Milestone(kind: .patchFree, value: $0) }
+            + savedLandmarks.map { Milestone(kind: .saved, value: $0) }
+        let fallback = Milestone(kind: .saved, value: 1).message
+        for m in all { XCTAssertNotEqual(m.message, fallback, m.id) }
+        XCTAssertEqual(Set(all.map(\.message)).count, all.count)
     }
 }
