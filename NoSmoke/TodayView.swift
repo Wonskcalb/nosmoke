@@ -32,8 +32,10 @@ struct TodayView: View {
                     else if store.s.checkInDue(tl.date) || reply != nil { checkInCard(tl.date) }
                     patchHero(tl.date)
                     divider.padding(.vertical, 24)
-                    micro(tl.date)
-                    divider.padding(.top, 24).padding(.bottom, 6)
+                    if store.s.tabletsVisible(tl.date) {
+                        micro(tl.date)
+                        divider.padding(.top, 24).padding(.bottom, 6)
+                    }
                     plantRow(tl.date)
                     divider
                     lungsRow(tl.date)

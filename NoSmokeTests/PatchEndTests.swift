@@ -46,4 +46,29 @@ final class PatchEndTests: XCTestCase {
         XCTAssertEqual(s.nicotineFreeDays(day(8)), 2)
         XCTAssertEqual(s.patchFreeDays(day(8)), 7)
     }
+
+    func testSuggestedWhenThePlanHasRunOutAndNoPatchToday() {
+        var s = state()
+        s.plan = [PatchStep(mg: 7, days: 3)]
+        s.patches = [PatchLog(date: day(4), site: defaultSites[0])]
+        XCTAssertFalse(s.patchEndSuggested(day(4)))
+        XCTAssertTrue(s.patchEndSuggested(day(5)))
+    }
+
+    func testLozengesStayUntilTwoWeeksAfterTheEnd() {
+        var s = state()
+        XCTAssertTrue(s.tabletsVisible(day(100)))
+        s.endPatchPlan(day(10))
+        XCTAssertTrue(s.tabletsVisible(day(23)))
+        XCTAssertFalse(s.tabletsVisible(day(25)))
+        s.tablets = [day(24)]
+        XCTAssertTrue(s.tabletsVisible(day(30)))
+    }
+
+    func testPlanCanKeepTheLozenges() {
+        var s = state()
+        s.endPatchPlan(day(10))
+        s.keepTablets = true
+        XCTAssertTrue(s.tabletsVisible(day(100)))
+    }
 }
