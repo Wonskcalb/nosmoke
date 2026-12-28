@@ -35,7 +35,7 @@ enum Reminders {
             let cal = Calendar.current
             var acc = 0
             for (i, p) in s.plan.enumerated() {
-                if i > 0, let day = cal.date(byAdding: .day, value: acc, to: cal.startOfDay(for: s.quitDate)),
+                if i > 0, !s.patchEnded, let day = cal.date(byAdding: .day, value: acc, to: cal.startOfDay(for: s.quitDate)),
                    let at = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day), at > .now {
                     add(center, "palier\(i)", "Nouveau palier", "À partir d'aujourd'hui : patch \(p.mg) mg.",
                         UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false))

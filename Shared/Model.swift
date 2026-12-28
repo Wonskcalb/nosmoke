@@ -51,6 +51,9 @@ struct AppState: Codable {
     var patchSkips: [Date]?
     // The user's own list of patch sites, in rotation order; nil means the default list. Optional for the same reason as cashOuts.
     var patchSites: [String]?
+    // The day the user said they were done with patches, and the last time they put the question off. Optional like cashOuts.
+    var patchPlanEndedOn: Date?
+    var patchEndAskedOn: Date?
     // Landmark ids the user has acknowledged. Optional for the same reason as cashOuts.
     var celebrated: [String]?
     // The weekly check-in answers. Optional for the same reason as cashOuts.
@@ -118,11 +121,23 @@ extension AppState {
         (patchSkips ?? []).contains { cal.isDate($0, inSameDayAs: day) }
     }
 
+    var patchEnded: Bool { patchPlanEndedOn != nil }
+
+    // After five days without a patch the app asks once whether the user is done, and again a week after "Plus tard".
+    func patchEndSuggested(_ now: Date) -> Bool {
+        guard !patchEnded, patchFreeDays(now) >= 5 else { return false }
+        return patchEndAskedOn.map { now.timeIntervalSince($0) >= 7 * 86400 } ?? true
+    }
+
+    mutating func endPatchPlan(_ now: Date) { if !patchEnded { patchPlanEndedOn = now } }
+    mutating func postponePatchEnd(_ now: Date) { patchEndAskedOn = now }
+
     var patchSkippedToday: Bool { patchSkipped(on: .now) }
 
     // A patch worn more than a day is tired, unless the user has said since then that they went without one:
     // on a day off, and the day after, there is no old patch left to change.
     func patchMood(_ now: Date, calendar cal: Calendar = .current) -> PatchMood {
+        if patchEnded && patches.last.map({ !cal.isDate($0.date, inSameDayAs: now) }) ?? true { return .sleeping }
         let today = patches.last { cal.isDate($0.date, inSameDayAs: now) }
         if let last = patches.last, now.timeIntervalSince(last.date) > 86400,
            !patchSkipped(on: now, calendar: cal), !(patchSkips ?? []).contains(where: { $0 > last.date }) {
@@ -144,12 +159,14 @@ extension AppState {
     // Logging a patch on a day marked without one means the user changed their mind.
     mutating func logPatch(_ log: PatchLog, calendar cal: Calendar = .current) {
         unskipPatch(log.date, calendar: cal)
+        patchPlanEndedOn = nil
         patches.append(log)
     }
 
     // One reminder per day at patch time, from `now` on, leaving out the days marked without a patch.
     func patchReminderDates(from now: Date, days: Int, calendar cal: Calendar = .current) -> [Date] {
-        (0..<max(0, days)).compactMap { offset in
+        guard !patchEnded else { return [] }
+        return (0..<max(0, days)).compactMap { offset in
             guard let day = cal.date(byAdding: .day, value: offset, to: cal.startOfDay(for: now)),
                   let at = cal.date(bySettingHour: patchHour, minute: patchMinute, second: 0, of: day),
                   at > now, !patchSkipped(on: day, calendar: cal) else { return nil }

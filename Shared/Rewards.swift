@@ -14,7 +14,7 @@ struct Milestone: Equatable, Identifiable {
     var title: String {
         switch kind {
         case .smokeFree: return "\(value) jours sans fumer"
-        case .patchFree: return "\(value) jours sans patch"
+        case .patchFree: return "Libre de nicotine depuis \(value) jours"
         case .saved: return "\(value)\u{00A0}€ gardés"
         }
     }
@@ -29,10 +29,10 @@ struct Milestone: Equatable, Identifiable {
         case (.smokeFree, 100): return "Plus de cent jours. Tu peux être fier de la route faite."
         case (.smokeFree, 180): return "Six mois. Tu as tenu à travers bien des journées ordinaires."
         case (.smokeFree, 365): return "Une année entière. Prends un moment pour ça."
-        case (.patchFree, 3): return "Trois jours sans patch, et tu tiens bien. Bravo."
-        case (.patchFree, 7): return "Une semaine sans patch. Ton corps n'en a plus besoin pour avancer."
-        case (.patchFree, 14): return "Deux semaines sans patch. C'est une vraie étape."
-        case (.patchFree, 30): return "Un mois sans patch. Super Patch peut dormir tranquille."
+        case (.patchFree, 3): return "Trois jours sans nicotine, et tu tiens bien. Bravo."
+        case (.patchFree, 7): return "Une semaine sans nicotine. Ton corps n'en a plus besoin pour avancer."
+        case (.patchFree, 14): return "Deux semaines sans nicotine. C'est une vraie étape."
+        case (.patchFree, 30): return "Un mois sans nicotine. Super Patch peut dormir tranquille."
         case (.saved, 20): return "De quoi te payer un bon café-croissant, ou deux."
         case (.saved, 50): return "De quoi te faire un petit plaisir. La tirelire t'attend."
         case (.saved, 100): return "Cent euros qui ne sont pas partis en fumée."
@@ -56,9 +56,14 @@ extension AppState {
         max(0, Int(now.timeIntervalSince(patches.map(\.date).max() ?? quitDate) / 86400))
     }
 
+    // Patches and lozenges both count: "nicotine-free" would be untrue after a lozenge.
+    func nicotineFreeDays(_ now: Date) -> Int {
+        max(0, Int(now.timeIntervalSince((patches.map(\.date) + tablets + [quitDate]).max()!) / 86400))
+    }
+
     func reachedMilestones(_ now: Date) -> [Milestone] {
         smokeFreeLandmarks.filter { $0 <= smokeFreeDays(now) }.map { Milestone(kind: .smokeFree, value: $0) }
-            + patchFreeLandmarks.filter { $0 <= patchFreeDays(now) }.map { Milestone(kind: .patchFree, value: $0) }
+            + patchFreeLandmarks.filter { $0 <= nicotineFreeDays(now) }.map { Milestone(kind: .patchFree, value: $0) }
             + savedLandmarks.filter { Double($0) <= saved(now) }.map { Milestone(kind: .saved, value: $0) }
     }
 
