@@ -4,6 +4,7 @@ struct SettingsView: View {
     @EnvironmentObject var store: Store
     @FocusState private var editingSpend: Bool
     @State private var confirmEnd = false
+    @State private var showJourney = false
 
     private var patchTime: Binding<Date> {
         Binding(
@@ -22,6 +23,7 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             content.toolbar(.hidden, for: .navigationBar)
+                .sheet(isPresented: $showJourney) { JourneyEndView() }
                 .confirmationDialog("Arrêter les patchs\u{202F}?", isPresented: $confirmEnd, titleVisibility: .visible) {
                     Button("Oui, j'ai arrêté", role: .destructive) { store.s.endPatchPlan(.now); Reminders.refreshIfAllowed(store.s) }
                     Button("Pas encore", role: .cancel) {}
@@ -111,6 +113,15 @@ struct SettingsView: View {
                         DatePicker("", selection: $store.s.quitDate, displayedComponents: [.date, .hourAndMinute])
                             .datePickerStyle(.compact).labelsHidden()
                     }
+                }
+
+                if !store.s.journeyEnded {
+                    Button { showJourney = true } label: {
+                        Text("Terminer l'aventure").font(Jardin.sans(14.5, weight: .medium)).foregroundStyle(Jardin.muted)
+                            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14).contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    line
                 }
 
                 ShareLink(item: store.summary()) {

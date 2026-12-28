@@ -42,7 +42,9 @@ struct ContentView: View {
     @EnvironmentObject var store: Store
 
     var body: some View {
-        if store.s.onboarded != true {
+        if store.farewell {
+            FarewellView()
+        } else if store.s.onboarded != true {
             OnboardingView(initial: store.s)
         } else {
             tabs

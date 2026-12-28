@@ -69,6 +69,7 @@ extension AppState {
 
     // One landmark at a time: the highest not yet acknowledged of each kind, smoke-free first.
     func pendingMilestone(_ now: Date) -> Milestone? {
+        guard !lightMode, !journeyEnded else { return nil }
         let seen = Set(celebrated ?? [])
         let open = reachedMilestones(now).filter { !seen.contains($0.id) }
         for kind in MilestoneKind.allCases {

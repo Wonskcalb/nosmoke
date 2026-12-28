@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The end of the journey. After a year without smoking Today offers a recap and three choices: "Continuer en mode léger" (patch and landmark cards stop, only the Sunday check-in stays), "J'arrête ici" (confirmed, then every reminder stops, with a few confetti and a closing screen) or "Plus tard" (asked again a month later). "Terminer l'aventure" in Plan opens the same screen at any time. On the closing screen the data can be kept, summarized, or erased after a double confirmation, and the user is invited to delete the app.
 - Plan gets an "J'ai arrêté les patchs" button (with a confirmation), the question on Today also comes up when the plan has run out, and once the patches are over with no lozenge for two weeks the lozenge section leaves Today (the journal keeps the history, "Afficher les comprimés" in Plan brings it back, and taking a lozenge always does).
 - After five days without a patch, Today asks whether the user is done with them: "Oui, j'ai fini" (after a confirmation) ends the patch reminders and the step reminders and lets Super Patch sleep, "Non, je reprends" changes nothing, "Plus tard" asks again a week later. Logging a patch again reopens the plan. The "days without a patch" landmarks now read "Libre de nicotine depuis N jours" and count lozenges too.
 - The plant on Today keeps growing for the whole first year instead of stopping at one month: three more stages (a side shoot at 90 days, a second flower at 180, a third at 365) on top of the existing ones, in line with the health landmarks.
