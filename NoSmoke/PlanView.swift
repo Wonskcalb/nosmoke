@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @EnvironmentObject var store: Store
     @FocusState private var editingSpend: Bool
+    @State private var confirmEnd = false
 
     private var patchTime: Binding<Date> {
         Binding(
@@ -21,6 +22,12 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             content.toolbar(.hidden, for: .navigationBar)
+                .confirmationDialog("Arrêter les patchs\u{202F}?", isPresented: $confirmEnd, titleVisibility: .visible) {
+                    Button("Oui, j'ai arrêté", role: .destructive) { store.s.endPatchPlan(.now); Reminders.refreshIfAllowed(store.s) }
+                    Button("Pas encore", role: .cancel) {}
+                } message: {
+                    Text("Les rappels de patch s'arrêtent. Si tu en repose un, tout reprend.")
+                }
         }
     }
 
@@ -56,6 +63,23 @@ struct SettingsView: View {
                     }
                     .buttonStyle(.plain)
                     line
+                    if store.s.patchEnded {
+                        fact("Patchs") {
+                            Text("Arrêtés le \((store.s.patchPlanEndedOn ?? .now).formatted(date: .long, time: .omitted))")
+                                .font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted)
+                        }
+                        line
+                        Toggle("Afficher les comprimés", isOn: Binding(get: { store.s.keepTablets ?? false }, set: { store.s.keepTablets = $0 }))
+                            .font(Jardin.sans(14.5, weight: .medium)).padding(.vertical, 12).tint(Jardin.terra)
+                        line
+                    } else {
+                        Button { confirmEnd = true } label: {
+                            Text("J'ai arrêté les patchs").font(Jardin.sans(14.5, weight: .medium)).foregroundStyle(Jardin.terra)
+                                .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 14).contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        line
+                    }
                     fact("Comprimés") {
                         VStack(alignment: .leading, spacing: 10) {
                             Text("\(store.s.tabletCap) par jour au maximum, toutes les 2 h")

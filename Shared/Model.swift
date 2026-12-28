@@ -54,6 +54,8 @@ struct AppState: Codable {
     // The day the user said they were done with patches, and the last time they put the question off. Optional like cashOuts.
     var patchPlanEndedOn: Date?
     var patchEndAskedOn: Date?
+    // Set from Plan to keep the lozenges on Today after they would otherwise be hidden.
+    var keepTablets: Bool?
     // Landmark ids the user has acknowledged. Optional for the same reason as cashOuts.
     var celebrated: [String]?
     // The weekly check-in answers. Optional for the same reason as cashOuts.
@@ -125,8 +127,17 @@ extension AppState {
 
     // After five days without a patch the app asks once whether the user is done, and again a week after "Plus tard".
     func patchEndSuggested(_ now: Date) -> Bool {
-        guard !patchEnded, patchFreeDays(now) >= 5 else { return false }
+        // Five days without a patch, or a plan that has run out and no patch put on today.
+        let finished = stepInfo(plan: plan, start: quitDate, now: now) == nil && patchFreeDays(now) >= 1
+        guard !patchEnded, patchFreeDays(now) >= 5 || finished else { return false }
         return patchEndAskedOn.map { now.timeIntervalSince($0) >= 7 * 86400 } ?? true
+    }
+
+    // Once the patches are over and no lozenge was taken for two weeks, the lozenge section leaves Today.
+    // The journal keeps the history, and Plan can bring the section back.
+    func tabletsVisible(_ now: Date) -> Bool {
+        guard let ended = patchPlanEndedOn, keepTablets != true else { return true }
+        return now.timeIntervalSince(max(ended, tablets.max() ?? .distantPast)) < 14 * 86400
     }
 
     mutating func endPatchPlan(_ now: Date) { if !patchEnded { patchPlanEndedOn = now } }
