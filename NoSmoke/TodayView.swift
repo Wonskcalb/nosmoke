@@ -20,6 +20,7 @@ struct TodayView: View {
     @State private var showCashOut = false
     @State private var confirmUndo = false
     @State private var reply: String?
+    @State private var confirmEnd = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
@@ -91,7 +92,7 @@ struct TodayView: View {
             HStack(spacing: 8) {
                 ForEach([("Oui, j'ai fini", 0), ("Non, je reprends", 1), ("Plus tard", 2)], id: \.1) { label, i in
                     Button {
-                        if i == 0 { store.s.endPatchPlan(now); Reminders.refreshIfAllowed(store.s) } else { store.s.postponePatchEnd(now) }
+                        if i == 0 { confirmEnd = true } else { store.s.postponePatchEnd(now) }
                     } label: {
                         Text(label).font(Jardin.sans(13, weight: .medium)).foregroundStyle(Jardin.ink)
                             .multilineTextAlignment(.center).frame(maxWidth: .infinity).frame(minHeight: 44)
@@ -105,6 +106,12 @@ struct TodayView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, 22)
         .overlay(alignment: .top) { Rectangle().fill(Jardin.line).frame(height: 1).padding(.top, 10) }
+        .confirmationDialog("Arrêter les patchs\u{202F}?", isPresented: $confirmEnd, titleVisibility: .visible) {
+            Button("Oui, j'ai arrêté", role: .destructive) { store.s.endPatchPlan(now); Reminders.refreshIfAllowed(store.s) }
+            Button("Pas encore", role: .cancel) {}
+        } message: {
+            Text("Les rappels de patch s'arrêtent. Si tu en repose un, tout reprend.")
+        }
     }
 
     private func checkInCard(_ now: Date) -> some View {
