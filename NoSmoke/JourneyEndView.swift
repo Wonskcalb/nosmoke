@@ -104,8 +104,11 @@ struct FarewellView: View {
 // A few pieces of paper, dropped once. With Reduce Motion they stay out of sight.
 private struct Confetti: View {
     var fall: Bool
-    private let pieces: [(x: Double, delay: Double, size: Double, terra: Bool)] = (0..<24).map { i in
-        (Double((i * 37) % 100) / 100, Double(i % 6) * 0.15, 6 + Double(i % 3) * 2, i % 3 != 0)
+    private let pieces: [(x: Double, delay: Double, size: Double, terra: Bool)] = (0..<24).map { (i: Int) -> (x: Double, delay: Double, size: Double, terra: Bool) in
+        let x = Double((i * 37) % 100) / 100
+        let delay = Double(i % 6) * 0.15
+        let size = 6 + Double(i % 3) * 2
+        return (x, delay, size, i % 3 != 0)
     }
 
     var body: some View {
