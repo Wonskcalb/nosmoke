@@ -56,6 +56,10 @@ struct AppState: Codable {
     var patchEndAskedOn: Date?
     // Set from Plan to keep the lozenges on Today after they would otherwise be hidden.
     var keepTablets: Bool?
+    // The end of the journey: when the user stopped, whether they chose the light mode, and when they last put it off. Optional like cashOuts.
+    var journeyEndedOn: Date?
+    var journeyAskedOn: Date?
+    var lightModeOn: Bool?
     // Landmark ids the user has acknowledged. Optional for the same reason as cashOuts.
     var celebrated: [String]?
     // The weekly check-in answers. Optional for the same reason as cashOuts.
@@ -122,6 +126,8 @@ extension AppState {
     func patchSkipped(on day: Date, calendar cal: Calendar = .current) -> Bool {
         (patchSkips ?? []).contains { cal.isDate($0, inSameDayAs: day) }
     }
+
+    var lightMode: Bool { lightModeOn == true }
 
     var patchEnded: Bool { patchPlanEndedOn != nil }
 

@@ -4,6 +4,9 @@ import UserNotifications
 final class Store: ObservableObject {
     @Published var s: AppState { didSet { Persistence.save(s) } }
     @Published var tab = 0
+    // Not saved: the closing screen of the journey, and whether the data was erased on it.
+    @Published var farewell = false
+    @Published var erased = false
 
     init() {
         s = Persistence.load()
@@ -12,6 +15,18 @@ final class Store: ObservableObject {
     }
 
     func reload() { s = Persistence.load() }
+
+    // Erases everything the app holds, for the end of the journey: the state in the app and the widget's group,
+    // the pending reminders, and the saved tab. The app is then back to a first launch.
+    func eraseEverything() {
+        UNUserNotificationCenter.current().removeAllPendingNotificationRequests()
+        for u in [Persistence.url, Persistence.mirror] { try? FileManager.default.removeItem(at: u) }
+        UserDefaults.standard.removeObject(forKey: "tab")
+        s = AppState()
+        tab = 0
+        erased = true
+        farewell = true
+    }
 
     func summary() -> String {
         let cal = Calendar.current
@@ -32,10 +47,11 @@ enum Reminders {
         center.requestAuthorization(options: [.alert, .sound]) { ok, _ in
             guard ok else { return }
             center.removeAllPendingNotificationRequests()
+            guard s.remindersAllowed else { return }
             let cal = Calendar.current
             var acc = 0
             for (i, p) in s.plan.enumerated() {
-                if i > 0, !s.patchEnded, let day = cal.date(byAdding: .day, value: acc, to: cal.startOfDay(for: s.quitDate)),
+                if i > 0, s.patchRemindersAllowed, let day = cal.date(byAdding: .day, value: acc, to: cal.startOfDay(for: s.quitDate)),
                    let at = cal.date(bySettingHour: 9, minute: 0, second: 0, of: day), at > .now {
                     add(center, "palier\(i)", "Nouveau palier", "À partir d'aujourd'hui : patch \(p.mg) mg.",
                         UNCalendarNotificationTrigger(dateMatching: cal.dateComponents([.year, .month, .day, .hour, .minute], from: at), repeats: false))

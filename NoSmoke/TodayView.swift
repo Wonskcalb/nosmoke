@@ -21,6 +21,7 @@ struct TodayView: View {
     @State private var confirmUndo = false
     @State private var reply: String?
     @State private var confirmEnd = false
+    @State private var showJourney = false
 
     var body: some View {
         TimelineView(.periodic(from: .now, by: 30)) { tl in
@@ -28,6 +29,7 @@ struct TodayView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     header(tl.date)
                     if let m = store.s.pendingMilestone(tl.date) { milestoneCard(m, tl.date) }
+                    else if store.s.journeyEndSuggested(tl.date) { journeyCard }
                     else if store.s.patchEndSuggested(tl.date) { patchEndCard(tl.date) }
                     else if store.s.checkInDue(tl.date) || reply != nil { checkInCard(tl.date) }
                     patchHero(tl.date)
@@ -49,6 +51,7 @@ struct TodayView: View {
         }
         .screenBackground()
         .sheet(isPresented: $showPatch) { PatchSheet() }
+        .sheet(isPresented: $showJourney) { JourneyEndView() }
         .sheet(isPresented: $showCashOut) { CashOutSheet(amount: euroAmount(store.s.piggy(.now))) }
     }
 
@@ -76,6 +79,21 @@ struct TodayView: View {
             Text(m.message).font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted).padding(.top, 6)
             Button { store.s.celebrate(m, now) } label: {
                 Text("Merci").font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra).underline()
+                    .padding(.vertical, 10).contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 22)
+        .overlay(alignment: .top) { Rectangle().fill(Jardin.line).frame(height: 1).padding(.top, 10) }
+    }
+
+    private var journeyCard: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("Un an sans fumer").font(Jardin.serif(24)).foregroundStyle(Jardin.ink)
+            Text("Tu n'as peut-être plus besoin de moi. On peut en parler.").font(Jardin.sans(14.5)).foregroundStyle(Jardin.muted).padding(.top, 6)
+            Button { showJourney = true } label: {
+                Text("Voir").font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra).underline()
                     .padding(.vertical, 10).contentShape(Rectangle())
             }
             .buttonStyle(.plain)
