@@ -45,7 +45,7 @@ struct WidgetView: View {
 
     private var patchStatus: String {
         guard let p = s.patches.last(where: { Calendar.current.isDate($0.date, inSameDayAs: now) }) else {
-            return s.patchSkipped(on: now) ? "journée sans patch" : "patch à poser"
+            return s.patchEnded ? "plus de patch" : s.patchSkipped(on: now) ? "journée sans patch" : "patch à poser"
         }
         let c = Calendar.current.dateComponents([.hour, .minute], from: p.date)
         return String(format: "patch posé · %d:%02d", c.hour ?? 0, c.minute ?? 0)
