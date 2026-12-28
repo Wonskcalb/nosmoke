@@ -184,18 +184,20 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
             }
-            HStack(spacing: 6) {
-                ForEach(0..<s.plan.count, id: \.self) { i in
-                    let f: CGFloat = info.map { i < $0.index ? 1 : i == $0.index ? max(0.08, CGFloat($0.day) / CGFloat($0.days)) : 0 } ?? 1
-                    Capsule().fill(Jardin.line).frame(height: 4)
-                        .overlay(alignment: .leading) {
-                            GeometryReader { g in Capsule().fill(Jardin.terra).frame(width: g.size.width * f) }
-                        }
+            if !s.patchEnded {
+                HStack(spacing: 6) {
+                    ForEach(0..<s.plan.count, id: \.self) { i in
+                        let f: CGFloat = info.map { i < $0.index ? 1 : i == $0.index ? max(0.08, CGFloat($0.day) / CGFloat($0.days)) : 0 } ?? 1
+                        Capsule().fill(Jardin.line).frame(height: 4)
+                            .overlay(alignment: .leading) {
+                                GeometryReader { g in Capsule().fill(Jardin.terra).frame(width: g.size.width * f) }
+                            }
+                    }
                 }
+                .frame(width: 150).padding(.top, 12)
+                Text(info.map { "Palier \($0.index + 1)/\(s.plan.count) · jour \($0.day) sur \($0.days)" } ?? "Programme terminé")
+                    .font(Jardin.sans(12)).foregroundStyle(Jardin.muted).padding(.top, 8)
             }
-            .frame(width: 150).padding(.top, 12)
-            Text(info.map { "Palier \($0.index + 1)/\(s.plan.count) · jour \($0.day) sur \($0.days)" } ?? "Programme terminé")
-                .font(Jardin.sans(12)).foregroundStyle(Jardin.muted).padding(.top, 8)
         }
         .frame(maxWidth: .infinity)
     }
