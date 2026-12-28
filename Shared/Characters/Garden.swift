@@ -235,13 +235,13 @@ struct PlantView: View {
                 if s >= 4 { Self.bloom(c, 60, 28, 1) }
                 // From stage 5 the plant keeps growing: a side shoot with a bud, then a flower, then a second shoot.
                 if s >= 5 {
-                    c.line("M60 84Q80 80 88 62")
-                    if s == 5 { c.shape(Path(ellipseIn: CGRect(x: 84, y: 50, width: 8, height: 12)), fill: Jardin.terra) }
-                    else { Self.bloom(c, 88, 54, 0.8) }
+                    c.line("M60 84Q84 84 94 62")
+                    if s == 5 { c.shape(Path(ellipseIn: CGRect(x: 90, y: 50, width: 8, height: 12)), fill: Jardin.terra) }
+                    else { Self.bloom(c, 94, 54, 0.8) }
                 }
                 if s >= 7 {
-                    c.line("M60 84Q40 80 32 66")
-                    Self.bloom(c, 32, 58, 0.8)
+                    c.line("M60 84Q36 84 26 64")
+                    Self.bloom(c, 26, 56, 0.8)
                 }
             }
             ctx.tf(sample(Self.pot, t, dur: 0.8), 60, 130) { c in
