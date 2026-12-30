@@ -83,9 +83,11 @@ struct EnviesView: View {
                     }
                 }
                 .padding(.top, 22)
-                Button("Prendre un comprimé") { store.s.tablets.append(.now); store.tab = 0 }
-                    .font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra)
-                    .frame(maxWidth: .infinity).padding(.top, 14)
+                if store.s.tabletsVisible(.now) {
+                    Button("Prendre un comprimé") { store.s.tablets.append(.now); store.tab = 0 }
+                        .font(Jardin.sans(14, weight: .medium)).foregroundStyle(Jardin.terra)
+                        .frame(maxWidth: .infinity).padding(.top, 14)
+                }
                 Rectangle().fill(Jardin.line).frame(height: 1).padding(.vertical, 24)
                 Text("Ce que tu apprends").font(Jardin.serif(20)).foregroundStyle(Jardin.ink)
                 HourChart(counts: hourCounts).padding(.top, 14)
