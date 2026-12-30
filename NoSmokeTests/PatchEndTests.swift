@@ -55,14 +55,13 @@ final class PatchEndTests: XCTestCase {
         XCTAssertTrue(s.patchEndSuggested(day(5)))
     }
 
-    func testLozengesStayUntilTwoWeeksAfterTheEnd() {
+    func testLozengesLeaveAsSoonAsThePatchesEnd() {
         var s = state()
         XCTAssertTrue(s.tabletsVisible(day(100)))
         s.endPatchPlan(day(10))
-        XCTAssertTrue(s.tabletsVisible(day(23)))
-        XCTAssertFalse(s.tabletsVisible(day(25)))
+        XCTAssertFalse(s.tabletsVisible(day(10)))
         s.tablets = [day(24)]
-        XCTAssertTrue(s.tabletsVisible(day(30)))
+        XCTAssertFalse(s.tabletsVisible(day(25)))
     }
 
     func testPlanCanKeepTheLozenges() {

@@ -139,12 +139,9 @@ extension AppState {
         return patchEndAskedOn.map { now.timeIntervalSince($0) >= 7 * 86400 } ?? true
     }
 
-    // Once the patches are over and no lozenge was taken for two weeks, the lozenge section leaves Today.
-    // The journal keeps the history, and Plan can bring the section back.
-    func tabletsVisible(_ now: Date) -> Bool {
-        guard let ended = patchPlanEndedOn, keepTablets != true else { return true }
-        return now.timeIntervalSince(max(ended, tablets.max() ?? .distantPast)) < 14 * 86400
-    }
+    // Once the patches are over the lozenge section leaves Today, unless Plan asks to keep it.
+    // The journal keeps the history.
+    func tabletsVisible(_ now: Date) -> Bool { !patchEnded || keepTablets == true }
 
     mutating func endPatchPlan(_ now: Date) { if !patchEnded { patchPlanEndedOn = now } }
     mutating func postponePatchEnd(_ now: Date) { patchEndAskedOn = now }
